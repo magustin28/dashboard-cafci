@@ -3,7 +3,7 @@ import { useModalClose } from "../hooks/useModalClose";
 import { useSerie } from "../hooks/useSerie";
 import SerieChart from "./SerieChart";
 import { IconX } from "./Icons";
-import { porcentaje } from "../lib/format";
+import { fechaCortaMes, moneda, porcentaje } from "../lib/format";
 
 const RANGOS = [
   { id: "1m", label: "1M", dias: 30 },
@@ -35,12 +35,24 @@ export default function EvolucionModal({ fondo, onClose }) {
   const total = puntos.length >= 2 ? ((puntos[puntos.length - 1].valor - puntos[0].valor) / puntos[0].valor) * 100 : null;
   const mon = serie?.moneda || fondo?.moneda || "ARS";
 
+  // Resumen del rango que se está mostrando: último valor, máximo y mínimo (cada uno con su fecha).
+  const stats = useMemo(() => {
+    if (puntos.length < 2) return null;
+    let maxP = puntos[0];
+    let minP = puntos[0];
+    for (const p of puntos) {
+      if (p.valor > maxP.valor) maxP = p;
+      if (p.valor < minP.valor) minP = p;
+    }
+    return { ultimo: puntos[puntos.length - 1], max: maxP, min: minP };
+  }, [puntos]);
+
   return (
     <div className={`modal-overlay ${closing ? "closing" : ""}`} onClick={requestClose}>
       <div className="modal modal-wide serie-modal" onClick={(e) => e.stopPropagation()}>
         <div className="serie-head">
           <div>
-            <div className="serie-title">Evolución del valor</div>
+            <div className="serie-title">Evolución del valor de la cuotaparte</div>
             <div className="serie-sub">
               {serie?.fondo || fondo?.fondo || "—"}
               {serie?.cafci ? ` · CAFCI ${serie.cafci}` : ""}
@@ -78,7 +90,24 @@ export default function EvolucionModal({ fondo, onClose }) {
         )}
         {!loading && !error && puntos.length < 2 && <div className="serie-estado">No hay suficientes datos para este rango.</div>}
 
-        {!loading && !error && puntos.length >= 2 && <SerieChart puntos={puntos} moneda={mon} height={300} />}
+        {!loading && !error && stats && (
+          <>
+            <SerieChart puntos={puntos} moneda={mon} height={300} />
+            <div className="serie-stats">
+              {[
+                { label: "Último valor", p: stats.ultimo },
+                { label: "Máximo", p: stats.max },
+                { label: "Mínimo", p: stats.min },
+              ].map((s) => (
+                <div className="serie-stat" key={s.label}>
+                  <div className="serie-stat-label">{s.label}</div>
+                  <div className="serie-stat-val">{moneda(s.p.valor, mon, { dec: 4 })}</div>
+                  <div className="serie-stat-fecha">{fechaCortaMes(s.p.fecha)}</div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

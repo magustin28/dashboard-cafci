@@ -1,15 +1,10 @@
 import { useId, useState } from "react";
-import { numero, fechaCompleta, moneda, porcentaje, colorVariacion } from "../lib/format";
+import { numero, fechaCorta, fechaCompleta, moneda, porcentaje, colorVariacion } from "../lib/format";
 
 // Gráfico de línea en SVG puro (sin librerías, como el resto del proyecto).
 //   compact = true  → sparkline sin ejes ni tooltip, para el panel de detalle.
 //   compact = false → gráfico con grilla, ejes (meses en X, valores en Y) y tooltip al pasar el mouse.
 const ANCHO = 800;
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
-// Mes de una fecha ISO (YYYY-MM-DD) en 3 letras. Se lee el string y NO new Date(): new Date("2026-05-08")
-// se interpreta como UTC y en husos negativos (Argentina) el mes se corre al día anterior.
-const mesDe = (iso) => MESES[Number(String(iso || "").slice(5, 7)) - 1] || "";
 
 export default function SerieChart({ puntos, moneda: mon = "ARS", compact = false, height = 300 }) {
   const idGrad = useId();
@@ -21,7 +16,7 @@ export default function SerieChart({ puntos, moneda: mon = "ARS", compact = fals
   if (n < 2) return null;
 
   const alto = compact ? 44 : height;
-  const pad = compact ? { top: 4, right: 2, bottom: 4, left: 2 } : { top: 14, right: 18, bottom: 34, left: 74 };
+  const pad = compact ? { top: 4, right: 2, bottom: 4, left: 2 } : { top: 14, right: 18, bottom: 34, left: 88 };
   const w = ANCHO - pad.left - pad.right;
   const h = alto - pad.top - pad.bottom;
 
@@ -78,25 +73,14 @@ export default function SerieChart({ puntos, moneda: mon = "ARS", compact = fals
   // Eje Y: 5 referencias (mínimo, 3 intermedias y máximo).
   const ticksY = Array.from({ length: 5 }, (_, i) => min + (rango * i) / 4);
 
-  // Eje X: una referencia por mes (el primer punto de cada mes) + el último punto, que es el valor de
-  // hoy. Si el corte del mes final queda a menos de 3 puntos del último, se reemplaza para que las dos
-  // etiquetas no se superpongan.
+  // Eje X: 6 referencias EQUIESPACIADAS (siempre incluye el primero y el último). Es más parejo que
+  // el corte por mes cuando el rango es corto (1M/3M), donde puede haber un solo mes.
   const ticksX = (() => {
-    const t = [];
-    let mesPrev = null;
-    lista.forEach((p, i) => {
-      const mes = String(p.fecha || "").slice(0, 7);
-      if (mes !== mesPrev) {
-        t.push({ i, fecha: p.fecha });
-        mesPrev = mes;
-      }
-    });
-    const ultimo = n - 1;
-    if (!t.length || t[t.length - 1].i !== ultimo) {
-      if (t.length && ultimo - t[t.length - 1].i < 3) t[t.length - 1] = { i: ultimo, fecha: lista[ultimo].fecha };
-      else t.push({ i: ultimo, fecha: lista[ultimo].fecha });
-    }
-    return t;
+    const objetivo = Math.min(6, n);
+    if (objetivo < 2) return [{ i: 0, fecha: lista[0].fecha }];
+    const idx = new Set();
+    for (let k = 0; k < objetivo; k++) idx.add(Math.round((k * (n - 1)) / (objetivo - 1)));
+    return [...idx].sort((a, b) => a - b).map((i) => ({ i, fecha: lista[i].fecha }));
   })();
 
   // El mouse se traduce a coordenadas del viewBox (el SVG escala) y se elige el punto más cercano en
@@ -141,12 +125,17 @@ export default function SerieChart({ puntos, moneda: mon = "ARS", compact = fals
           </g>
         ))}
 
-        {/* Grilla vertical + etiquetas de mes (eje X) */}
+        {/* Título del eje Y, rotado: CAFCI publica el valor de la cuotaparte por 1.000 unidades. */}
+        <text className="serie-label" transform="rotate(-90)" x={-(pad.top + h / 2)} y={14} textAnchor="middle">
+          Valor Cuotaparte (1.000 und)
+        </text>
+
+        {/* Grilla vertical + etiquetas de fecha (eje X) */}
         {ticksX.map((t) => (
           <g key={`x${t.i}`}>
             <line x1={x(t.i)} x2={x(t.i)} y1={pad.top} y2={base} className="serie-grid serie-grid-v" />
             <text x={x(t.i)} y={alto - 12} className="serie-label" textAnchor="middle">
-              {mesDe(t.fecha)}
+              {fechaCorta(t.fecha)}
             </text>
           </g>
         ))}

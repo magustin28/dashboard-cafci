@@ -108,8 +108,8 @@ export default function FondoPanel({ fondo, refs, apiFecha, onClose, onVerEvoluc
             <Row label="Código CNV" value={fondo.cnv || "—"} />
           </Section>
 
-          {/* 2. Valor cuotaparte */}
-          <Section title="Valor Cuotaparte">
+          {/* 2. Valor cuotaparte (CAFCI publica el valor por 1.000 unidades) */}
+          <Section title="Valor Cuotaparte (1.000 und)">
             <Row label={`Valor al ${fechaActual}`} value={<span className="fw-700">{fmtMon4(fondo.valor, monSym)}</span>} />
             <Row
               label="Variación diaria"

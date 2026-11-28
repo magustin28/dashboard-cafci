@@ -104,3 +104,14 @@ export function hoyCompleta() {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
+
+/** Meses abreviados con inicial mayúscula, para las etiquetas compactas del gráfico. */
+const MESES_ABREV = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+/** "2026-11-27" → "27-Nov-26". Para el resumen del gráfico (fecha corta y legible). */
+export function fechaCortaMes(iso) {
+  const [y, m, d] = String(iso || "").split("-");
+  if (!d) return iso || "";
+  const mes = MESES_ABREV[Number(m) - 1] || m;
+  return `${d}-${mes}-${y.slice(2)}`;
+}

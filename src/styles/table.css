@@ -564,3 +564,55 @@ tr.tr-clase td:first-child {
     font-size: 8.5px;
   }
 }
+/* Tercer paso: 1024px (tablet apaisada / ventana angosta). Acá ya no alcanza con comprimir: las
+   cabeceras dejan de ir en una sola línea (white-space: normal) para bajar el ancho mínimo de la
+   tabla, y se achican las celdas numéricas y los botones. Sigue sin ocultarse ninguna columna. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  table {
+    font-size: 11px;
+  }
+  thead th {
+    padding: 7px 4px;
+    font-size: 9px;
+    letter-spacing: 0.3px;
+    white-space: normal;
+  }
+  tbody td {
+    padding: 7px 4px;
+  }
+  .col-acciones {
+    width: 48px;
+  }
+  .col-fondo {
+    min-width: 130px;
+  }
+  .col-gerente {
+    min-width: 90px;
+  }
+  .td-fondo {
+    font-size: 11px;
+    max-width: 150px;
+  }
+  .td-gerente {
+    font-size: 10px;
+    max-width: 96px;
+  }
+  .td-mono {
+    font-size: 11px;
+  }
+  .badge {
+    font-size: 9px;
+    padding: 2px 4px;
+  }
+  .action-grid {
+    width: 42px;
+  }
+  .btn-cnv {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  .tna-note {
+    font-size: 8px;
+  }
+}
