@@ -18,7 +18,7 @@ const RANGOS = [
 // GET /api/serie/:cafci. El rango se filtra en el cliente (los puntos ya están).
 export default function EvolucionModal({ fondo, onClose }) {
   const { closing, requestClose } = useModalClose(onClose);
-  const { serie, loading, error } = useSerie(fondo?.cafci);
+  const { serie, loading, error, recargar } = useSerie(fondo?.cafci);
   const [rango, setRango] = useState("1a");
 
   const todos = useMemo(() => serie?.puntos || [], [serie]);
@@ -73,7 +73,16 @@ export default function EvolucionModal({ fondo, onClose }) {
         </div>
 
         {loading && <div className="serie-estado">Cargando la serie…</div>}
-        {error && <div className="serie-estado">No se pudo cargar la serie ({error.message}).</div>}
+        {error && (
+          <div className="serie-estado">
+            No se pudo cargar la serie ({error.message}).
+            <div>
+              <button type="button" className="serie-rango" onClick={recargar}>
+                Reintentar
+              </button>
+            </div>
+          </div>
+        )}
         {!loading && !error && puntos.length < 2 && <div className="serie-estado">No hay suficientes datos para este rango.</div>}
 
         {!loading && !error && puntos.length >= 2 && (
