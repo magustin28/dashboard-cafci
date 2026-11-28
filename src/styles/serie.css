@@ -74,41 +74,65 @@
   border-color: var(--accent);
   color: #fff;
 }
-.serie-tabla-wrap {
-  max-height: 260px;
-  overflow-y: auto;
-  margin-top: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-.serie-tabla {
+/* ── Gráfico interactivo (grilla + tooltip) ── */
+.serie-chart-wrap {
+  position: relative;
   width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
 }
-.serie-tabla th {
-  position: sticky;
-  top: 0;
+/* Grilla vertical del eje X: más tenue que la horizontal para no competir con la línea. */
+.serie-grid-v {
+  opacity: 0.55;
+}
+/* Guía vertical que sigue al punto activo. */
+.serie-guia {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+/* Tooltip flotante: fecha, valor y variación del punto bajo el mouse. */
+.serie-tip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
   background: var(--card);
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
-  font-weight: 600;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 9px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
   font-size: 11px;
-  text-transform: uppercase;
-}
-.serie-tabla td {
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text2);
-}
-.serie-tabla td.num {
+  line-height: 1.5;
+  white-space: nowrap;
   text-align: right;
+}
+.serie-tip-fecha {
+  color: var(--muted);
   font-family: "JetBrains Mono", monospace;
 }
-.serie-tabla tr:last-child td {
-  border-bottom: none;
+.serie-tip-valor {
+  color: var(--text);
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+}
+.serie-tip-var {
+  font-weight: 600;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── Estado de carga del gráfico ── */
+/* Reserva el alto del gráfico para que el modal no salte cuando llegan los datos. */
+.serie-cargando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 300px;
+}
+.serie-cargando .spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
 }
 .serie-estado {
   padding: 28px 8px;

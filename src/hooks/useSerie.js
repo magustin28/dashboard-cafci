@@ -14,7 +14,8 @@ const TIMEOUT_MS = 60 * 1000; // el primer llamado en frío puede tardar decenas
 
 export function useSerie(cafci) {
   const [serie, setSerie] = useState(null);
-  const [loading, setLoading] = useState(false);
+  // loading arranca en true si hay cafci: evita el flash de "sin datos" antes de la microtask.
+  const [loading, setLoading] = useState(!!cafci);
   const [error, setError] = useState(null);
   // Cambia para forzar un intento nuevo (botón "Reintentar" del modal).
   const [intento, setIntento] = useState(0);

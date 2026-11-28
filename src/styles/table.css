@@ -493,3 +493,74 @@ tr.tr-clase td:first-child {
   padding-left: 10px;
   margin-left: 2px;
 }
+
+/* ── Ajuste para notebooks (14"): que la tabla entre SIN scroll horizontal ─────────────────────
+   En 1366x768 las 11 columnas no entraban y aparecía scroll horizontal. Se comprimen paddings,
+   anchos mínimos y tipografía en dos pasos, sin ocultar ninguna columna. El corte arranca en 641px
+   para no pisar el layout de celular (utils.css, max-width: 640px). */
+@media (min-width: 641px) and (max-width: 1440px) {
+  thead th {
+    padding: 9px 9px;
+  }
+  tbody td {
+    padding: 9px 9px;
+  }
+  .col-fondo {
+    min-width: 190px;
+  }
+  .col-gerente {
+    min-width: 140px;
+  }
+  .td-fondo {
+    font-size: 13px;
+    max-width: 230px;
+  }
+  .td-gerente {
+    max-width: 140px;
+  }
+  .tbl-top .col-gerente {
+    min-width: 130px;
+  }
+}
+@media (min-width: 641px) and (max-width: 1280px) {
+  table {
+    font-size: 11.5px;
+  }
+  thead th {
+    padding: 8px 7px;
+    font-size: 9.5px;
+  }
+  tbody td {
+    padding: 8px 7px;
+  }
+  .col-acciones {
+    width: 56px;
+  }
+  .col-fondo {
+    min-width: 160px;
+  }
+  .col-gerente {
+    min-width: 118px;
+  }
+  .td-fondo {
+    font-size: 12px;
+    max-width: 200px;
+  }
+  .td-gerente {
+    font-size: 10.5px;
+    max-width: 118px;
+  }
+  .td-mono {
+    font-size: 11.5px;
+  }
+  .badge {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+  .action-grid {
+    width: 46px;
+  }
+  .tna-note {
+    font-size: 8.5px;
+  }
+}
