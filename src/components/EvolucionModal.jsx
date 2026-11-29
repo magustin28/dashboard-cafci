@@ -102,7 +102,7 @@ export default function EvolucionModal({ fondo, onClose }) {
                 <div className="serie-stat" key={s.label}>
                   <div className="serie-stat-label">{s.label}</div>
                   <div className="serie-stat-val">{moneda(s.p.valor, mon, { dec: 4 })}</div>
-                  <div className="serie-stat-fecha">{fechaCortaMes(s.p.fecha)}</div>
+                  <div className="serie-stat-fecha">({fechaCortaMes(s.p.fecha)})</div>
                 </div>
               ))}
             </div>

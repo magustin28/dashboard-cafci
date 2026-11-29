@@ -17,6 +17,11 @@
   fill: var(--muted);
   font-family: "JetBrains Mono", monospace;
 }
+/* Etiquetas del eje Y: un punto más chicas que las del eje X, para que los valores largos
+   (1.234,5678) no choquen con el título rotado del eje. */
+.serie-label-y {
+  font-size: 10px;
+}
 
 /* ── Vista de evolución (EvolucionModal.jsx) ── */
 .serie-modal {
@@ -138,15 +143,23 @@
 /* ── Resumen del rango (debajo del gráfico): último valor, máximo y mínimo ── */
 .serie-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* auto-fit + minmax: en escritorio entran las 3 tarjetas en una fila; en pantallas angostas cada
+     una ocupa el ancho completo y se apilan, sin comprimir ni cortar el texto. */
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
+/* Cada tarjeta muestra etiqueta, valor y fecha EN UNA SOLA FILA (antes eran 3 renglones). */
 .serie-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 12px;
   background: var(--bg2);
+  white-space: nowrap;
 }
 .serie-stat-label {
   font-size: 10px;
@@ -156,14 +169,13 @@
   color: var(--muted);
 }
 .serie-stat-val {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text);
   font-family: "JetBrains Mono", monospace;
-  margin-top: 2px;
 }
 .serie-stat-fecha {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   font-family: "JetBrains Mono", monospace;
 }

@@ -155,6 +155,16 @@ tbody td:nth-child(2) {
 thead th.col-acciones {
   text-align: center;
 }
+/* La columna de acciones no necesita el padding de 14px de las columnas de datos: con 8px el grid de
+   botones entra sin desbordar sobre la columna de Fondo. La primera columna de estas tablas es
+   siempre "Acciones" (el <td> de acciones no lleva clase propia, de ahí el :first-child). */
+thead th.col-acciones,
+.tbl-fondos tbody td:first-child,
+.tbl-portfolio tbody td:first-child,
+.tbl-top tbody td:first-child {
+  padding-left: 8px;
+  padding-right: 8px;
+}
 .col-fondo {
   min-width: 240px;
 }
@@ -243,8 +253,21 @@ thead th.col-rank {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3px;
-  width: 52px;
+  width: 46px;
   margin: 0 auto;
+}
+/* Los botones pierden el padding horizontal DENTRO del grid: con él, el min-content de cada botón
+   (13px de ícono + 14px de padding + 2px de borde = 29px) hacía que el grid midiera 61px aunque se
+   declarara 46, y se desbordara sobre la columna de Fondo. Se notaba al 1024px, donde el padding de
+   celda es de 4px y el botón caía encima del nombre del fondo. Sin padding, el grid respeta su ancho
+   y cada botón se estira al ancho de su columna. */
+.action-grid .btn-fav,
+.action-grid .btn-port-action {
+  padding-left: 0;
+  padding-right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .col-span-2 {
   grid-column: span 2;
@@ -558,7 +581,7 @@ tr.tr-clase td:first-child {
     padding: 2px 5px;
   }
   .action-grid {
-    width: 46px;
+    width: 40px;
   }
   .tna-note {
     font-size: 8.5px;
@@ -605,7 +628,7 @@ tr.tr-clase td:first-child {
     padding: 2px 4px;
   }
   .action-grid {
-    width: 42px;
+    width: 38px;
   }
   .btn-cnv {
     width: 26px;

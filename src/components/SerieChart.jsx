@@ -16,7 +16,9 @@ export default function SerieChart({ puntos, moneda: mon = "ARS", compact = fals
   if (n < 2) return null;
 
   const alto = compact ? 44 : height;
-  const pad = compact ? { top: 4, right: 2, bottom: 4, left: 2 } : { top: 14, right: 18, bottom: 34, left: 88 };
+  // El padding izquierdo (98) deja aire para las dos cosas que viven a la izquierda del área: las
+  // etiquetas de valor del eje Y y, más afuera, el título rotado "Valor Cuotaparte (1.000 und)".
+  const pad = compact ? { top: 4, right: 2, bottom: 4, left: 2 } : { top: 14, right: 18, bottom: 34, left: 98 };
   const w = ANCHO - pad.left - pad.right;
   const h = alto - pad.top - pad.bottom;
 
@@ -115,26 +117,34 @@ export default function SerieChart({ puntos, moneda: mon = "ARS", compact = fals
       >
         {gradiente}
 
-        {/* Grilla horizontal + etiquetas de valor (eje Y) */}
+        {/* Grilla horizontal + etiquetas de valor (eje Y). Van un punto más chicas que las del eje X
+            (.serie-label-y) para que los valores largos no choquen con el título rotado. */}
         {ticksY.map((v, i) => (
           <g key={`y${i}`}>
             <line x1={pad.left} x2={pad.left + w} y1={y(v)} y2={y(v)} className="serie-grid" />
-            <text x={pad.left - 8} y={y(v) + 4} className="serie-label" textAnchor="end">
+            <text x={pad.left - 8} y={y(v) + 3.5} className="serie-label serie-label-y" textAnchor="end">
               {numero(v, 2)}
             </text>
           </g>
         ))}
 
         {/* Título del eje Y, rotado: CAFCI publica el valor de la cuotaparte por 1.000 unidades. */}
-        <text className="serie-label" transform="rotate(-90)" x={-(pad.top + h / 2)} y={14} textAnchor="middle">
+        <text className="serie-label serie-label-titulo" transform="rotate(-90)" x={-(pad.top + h / 2)} y={13} textAnchor="middle">
           Valor Cuotaparte (1.000 und)
         </text>
 
         {/* Grilla vertical + etiquetas de fecha (eje X) */}
-        {ticksX.map((t) => (
+        {ticksX.map((t, k) => (
           <g key={`x${t.i}`}>
             <line x1={x(t.i)} x2={x(t.i)} y1={pad.top} y2={base} className="serie-grid serie-grid-v" />
-            <text x={x(t.i)} y={alto - 12} className="serie-label" textAnchor="middle">
+            {/* La primera y la última se anclan a su borde (start/end): centradas, la última fecha se
+                salía del viewBox y se veía cortada ("27/11/2" en vez de "27/11/26"). */}
+            <text
+              x={x(t.i)}
+              y={alto - 12}
+              className="serie-label serie-label-x"
+              textAnchor={k === 0 ? "start" : k === ticksX.length - 1 ? "end" : "middle"}
+            >
               {fechaCorta(t.fecha)}
             </text>
           </g>
