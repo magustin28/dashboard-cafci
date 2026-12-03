@@ -1,24 +1,20 @@
 /* ── Composición de cartera (CarteraModal.jsx + CarteraChart.jsx) ─────────────────────────── */
 
-/* El modal scrollea: con 20+ activos la lista pasa el alto de la ventana. */
+/* El modal scrollea sólo si hace falta: con los activos en dos columnas la lista entra. */
 .cartera-modal {
   overflow-y: auto;
 }
 
-/* Torta a la izquierda y detalle a la derecha. En pantallas angostas se apilan. */
+/* Torta a la izquierda y activos a la derecha. El gráfico se centra verticalmente respecto al
+   bloque de activos, que es el que manda la altura (align-self lo despega del align-items). */
 .cartera-body {
   display: grid;
   grid-template-columns: 250px 1fr;
   gap: 22px;
   align-items: start;
 }
-@media (max-width: 760px) {
-  .cartera-body {
-    grid-template-columns: 1fr;
-  }
-}
-
 .cartera-grafico {
+  align-self: center;
   max-width: 250px;
   margin: 0 auto;
 }
@@ -47,14 +43,11 @@
   fill: var(--muted);
 }
 
-/* ── Detalle: tabla de activos ── */
+/* ── Activos ── */
 .cartera-detalle {
   min-width: 0; /* sin esto, un nombre largo estira la columna del grid */
 }
 .cartera-tabla-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.07em;
@@ -63,9 +56,11 @@
   padding: 0 8px 6px;
   border-bottom: 1px solid var(--border);
 }
+/* Dos columnas: una cartera de 20+ activos entra sin obligar a scrollear. El balance entre
+   columnas lo hace el navegador y el orden de lectura sigue siendo el de mayor a menor. */
 .cartera-tabla {
-  display: flex;
-  flex-direction: column;
+  column-count: 2;
+  column-gap: 18px;
   padding-top: 4px;
 }
 /* Cada fila: punto de color, nombre, porcentaje y, abajo, la barra comparativa. */
@@ -79,6 +74,8 @@
   column-gap: 8px;
   padding: 5px 8px;
   border-radius: 6px;
+  /* Sin esto, una fila puede partirse entre las dos columnas. */
+  break-inside: avoid;
 }
 .cartera-fila.activa {
   background: var(--bg2);
@@ -96,10 +93,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-/* Los activos que el gráfico agrupa en "Otros" van en gris, igual que su punto. */
-.cartera-fila.agrupado .cartera-nombre {
-  color: var(--muted);
 }
 .cartera-pct {
   grid-area: pct;
@@ -141,11 +134,16 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.cartera-nota {
-  margin-top: 10px;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.5;
+
+/* En pantallas angostas no entran la torta y dos columnas a la vez: el gráfico pasa arriba y
+   los activos a una sola columna (ahí el scroll vertical vuelve a ser lo normal). */
+@media (max-width: 900px) {
+  .cartera-body {
+    grid-template-columns: 1fr;
+  }
+  .cartera-tabla {
+    column-count: 1;
+  }
 }
 
 /* ── Botón que abre el modal, en el panel de detalle (FondoPanel.jsx) ── */

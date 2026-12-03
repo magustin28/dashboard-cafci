@@ -116,11 +116,16 @@ mensual, o bajar cada ficha cuando alguien la mira— se eligió la segunda: con
 todos los fondos cuando en la práctica se miran de a uno es trabajo tirado. Los datos están en el
 atributo `data-pie-chart-items-value` de un `<canvas>` (JSON escapado), así que el parseo es trivial
 y no hace falta un navegador headless. La cartera es **mensual** (CAFCI la publica con ~1 mes de
-rezago), así que cachear una semana no deja el dato viejo y casi no genera pedidos.
+rezago), así que cachear una semana no deja el dato viejo y casi no genera pedidos. El refresco es
+**perezoso**: no hay cron; pasados los 7 días, la próxima consulta de ese fondo vuelve a scrapear y
+el `upsert` **pisa la fila** (misma PK), así el dato se pone al día solo.
 
 **Consecuencia:** el primer pedido de un fondo tarda ~0,5-1,5 s (scrape + guardado) y los siguientes
 salen en milisegundos; después de un reinicio de Render el primero lo resuelve la tabla. Un fondo sin
 cartera publicada responde 404 y se recuerda 6 h para no insistir. El botón vive **sólo en el panel de
 detalle**, no en la tabla: así no se dispara un pedido por cada fila. Si CAFCI cambia la ficha, el
 parser devuelve una lista vacía, el endpoint responde 404 y deja un aviso en los logs (los tests con
-el HTML real están en `cafci-api/test/cartera.test.js`).
+el HTML real están en `cafci-api/test/cartera.test.js`). En el modal la torta muestra **todas** las
+porciones (sin agrupar) y los activos van en dos columnas para que la lista no obligue a scrollear;
+como la paleta tiene 12 colores y una cartera puede traer ~25 activos, cada vuelta a la paleta aclara
+el tono en vez de repetirlo.
