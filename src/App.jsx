@@ -16,6 +16,7 @@ import RescateModal from "./components/RescateModal";
 import HistorialModal from "./components/HistorialModal";
 import FondoPanel from "./components/FondoPanel";
 import EvolucionModal from "./components/EvolucionModal";
+import CarteraModal from "./components/CarteraModal";
 import TopTab from "./components/TopTab";
 import { ErrorState, DataOverlay } from "./components/EstadoPantalla";
 import SkeletonPantalla from "./components/SkeletonPantalla";
@@ -54,6 +55,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem("cafci_post_login_tab") || "Todos");
   const [fondoPanel, setFondoPanel] = useState(null);
   const [evolucion, setEvolucion] = useState(null);
+  // Composición de cartera: se abre desde el panel de detalle (no desde la tabla).
+  const [cartera, setCartera] = useState(null);
   const [q, setQ] = useState("");
   const [moneda, setMoneda] = useState("");
   const [region, setRegion] = useState("");
@@ -348,9 +351,17 @@ export default function App() {
       )}
       {histModal && <HistorialModal fondoNombre={histModal.fondo} moneda={histModal.moneda} raw={raw} onClose={() => setHistModal(null)} />}
       {fondoPanel && (
-        <FondoPanel fondo={fondoPanel} refs={refs} apiFecha={apiFecha} onClose={() => setFondoPanel(null)} onVerEvolucion={(f) => setEvolucion(f)} />
+        <FondoPanel
+          fondo={fondoPanel}
+          refs={refs}
+          apiFecha={apiFecha}
+          onClose={() => setFondoPanel(null)}
+          onVerEvolucion={(f) => setEvolucion(f)}
+          onVerCartera={(f) => setCartera(f)}
+        />
       )}
       {evolucion && <EvolucionModal fondo={evolucion} onClose={() => setEvolucion(null)} />}
+      {cartera && <CarteraModal fondo={cartera} onClose={() => setCartera(null)} />}
     </div>
   );
 }

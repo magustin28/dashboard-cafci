@@ -17,6 +17,7 @@ import "./styles/skeleton.css"; // pantalla de carga con skeleton y su shimmer
 import "./styles/informe.css"; // informe modal / PDF
 import "./styles/sociedades.css"; // treemap de sociedades gerentes
 import "./styles/serie.css"; // gráfico de evolución (sparkline + vista)
+import "./styles/cartera.css"; // composición de cartera (torta + detalle)
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

@@ -102,3 +102,25 @@ lógica de cálculo y agrupación.
 
 **Consecuencia:** no hay tests de render ni de consultas a Supabase; eso requiere un end-to-end
 con la base.
+
+## 9. La composición de cartera se scrapea a demanda, con caché en memoria y en Supabase
+
+**Decisión:** la cartera de cada fondo (la torta de la ficha de CAFCI) se obtiene de la ficha
+pública `estadisticas.cafci.org.ar/fondos/{idFondo}?clase={código CAFCI}` con
+`GET /api/cartera/:cafci`, y **sólo** para los fondos que el usuario consulta: el pedido baja la
+ficha la primera vez, la parsea y la guarda (24 h en memoria, 7 días en la tabla `cartera_fondos`).
+
+**Por qué:** la cartera **no** está en la planilla diaria (ninguna de sus 50 claves la trae), así que
+había que ir a buscarla afuera. De las dos alternativas —recorrer los ~4.400 fondos con un cron
+mensual, o bajar cada ficha cuando alguien la mira— se eligió la segunda: consultar la cartera de
+todos los fondos cuando en la práctica se miran de a uno es trabajo tirado. Los datos están en el
+atributo `data-pie-chart-items-value` de un `<canvas>` (JSON escapado), así que el parseo es trivial
+y no hace falta un navegador headless. La cartera es **mensual** (CAFCI la publica con ~1 mes de
+rezago), así que cachear una semana no deja el dato viejo y casi no genera pedidos.
+
+**Consecuencia:** el primer pedido de un fondo tarda ~0,5-1,5 s (scrape + guardado) y los siguientes
+salen en milisegundos; después de un reinicio de Render el primero lo resuelve la tabla. Un fondo sin
+cartera publicada responde 404 y se recuerda 6 h para no insistir. El botón vive **sólo en el panel de
+detalle**, no en la tabla: así no se dispara un pedido por cada fila. Si CAFCI cambia la ficha, el
+parser devuelve una lista vacía, el endpoint responde 404 y deja un aviso en los logs (los tests con
+el HTML real están en `cafci-api/test/cartera.test.js`).

@@ -1,10 +1,10 @@
 import { REG_MAP, HOR_MAP, formatPlazoLiq } from "../lib/utils";
 import { numero, porcentaje, moneda, colorVariacion, fechaCompleta } from "../lib/format";
 import { useModalClose } from "../hooks/useModalClose";
-import { IconX } from "./Icons";
+import { IconChartPie, IconX } from "./Icons";
 import SerieChart from "./SerieChart";
 
-export default function FondoPanel({ fondo, refs, apiFecha, onClose, onVerEvolucion }) {
+export default function FondoPanel({ fondo, refs, apiFecha, onClose, onVerEvolucion, onVerCartera }) {
   // Cierre animado (hooks/useModalClose.js): el panel se desliza hacia la derecha y el fondo se
   // desvanece antes de desmontarse.
   const { closing, requestClose } = useModalClose(onClose);
@@ -175,6 +175,18 @@ export default function FondoPanel({ fondo, refs, apiFecha, onClose, onVerEvoluc
               <button type="button" className="fp-spark" onClick={() => onVerEvolucion?.(fondo)} aria-label="Ver evolución completa">
                 <SerieChart puntos={puntosSpark} compact />
                 <span className="fp-spark-hint">Ver evolución completa</span>
+              </button>
+            </Section>
+          )}
+
+          {/* 7. Composición de cartera. El dato NO está en la planilla: lo baja la API a demanda
+              de la ficha pública de CAFCI la primera vez que se pide, así que el botón vive acá
+              (panel de detalle) y no en la tabla, para no disparar un pedido por cada fila. */}
+          {fondo.cafci && (
+            <Section title="Composición de cartera">
+              <button type="button" className="fp-cartera" onClick={() => onVerCartera?.(fondo)}>
+                <IconChartPie size={14} />
+                Ver composición de cartera
               </button>
             </Section>
           )}
