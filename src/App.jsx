@@ -289,6 +289,7 @@ export default function App() {
             refs={{ ...refs, apiFecha }}
             onOpenSuscripcion={(fondo, mon) => setSuscModal({ fondo, moneda: mon })}
             onFondoClick={(row) => setFondoPanel(row)}
+            onVerEvolucion={(f) => setEvolucion(f)}
           />
         ) : isSociedades ? (
           <SociedadesTab raw={raw} />
@@ -302,6 +303,8 @@ export default function App() {
               onOpenRescate={(fondo, mon) => setRescModal({ fondo, moneda: mon })}
               onOpenHistorial={(fondo, mon) => setHistModal({ fondo, moneda: mon || "ARS" })}
               onFondoClick={(row) => setFondoPanel(row)}
+              onVerEvolucion={(f) => setEvolucion(f)}
+              onVerCartera={(f) => setCartera(f)}
             />
             {/* FAB */}
             {user && (
@@ -317,6 +320,7 @@ export default function App() {
             refs={{ ...refs, apiFecha }}
             onOpenSuscripcion={(fondo, mon) => setSuscModal({ fondo, moneda: mon })}
             onFondoClick={(row) => setFondoPanel(row)}
+            onVerEvolucion={(f) => setEvolucion(f)}
           />
         )}
 

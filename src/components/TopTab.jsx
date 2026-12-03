@@ -1,8 +1,8 @@
 import { useAuth } from "../context/useAuth";
 import { PctCell, PatCell, CnvCell } from "./TableCells";
-import { IconChartColumn, IconTrophy, IconInfo, IconPlus } from "./Icons";
+import { IconChartColumn, IconTrophy, IconInfo, IconPlus, IconChartLine } from "./Icons";
 
-function TopTable({ rows, refs, onOpenSuscripcion, onFondoClick, moneda }) {
+function TopTable({ rows, refs, onOpenSuscripcion, onFondoClick, onVerEvolucion, moneda }) {
   const { user, favs, toggleFav } = useAuth();
 
   if (rows.length === 0) {
@@ -77,16 +77,23 @@ function TopTable({ rows, refs, onOpenSuscripcion, onFondoClick, moneda }) {
                     <button className="btn-port-action btn-info" onClick={() => onFondoClick && onFondoClick(r)} title="Ver detalle del fondo">
                       <IconInfo size={13} />
                     </button>
-                    {user ? (
+                    {/* Fila 2: evolución del valor y, con sesión, agregar al portfolio. Sin sesión
+                        el botón de evolución ocupa las dos columnas para no dejar un hueco. */}
+                    <button
+                      className={`btn-port-action btn-evo${user ? "" : " col-span-2"}`}
+                      onClick={() => onVerEvolucion?.(r)}
+                      title="Ver evolución del valor"
+                    >
+                      <IconChartLine size={13} />
+                    </button>
+                    {user && (
                       <button
-                        className="btn-port-action btn-susc col-span-2"
+                        className="btn-port-action btn-susc"
                         onClick={() => onOpenSuscripcion(r.fondo, r.moneda)}
                         title="Agregar a mi portfolio"
                       >
                         <IconPlus size={13} />
                       </button>
-                    ) : (
-                      <span />
                     )}
                   </div>
                 </td>
@@ -126,7 +133,7 @@ function TopTable({ rows, refs, onOpenSuscripcion, onFondoClick, moneda }) {
   );
 }
 
-export default function TopTab({ raw, refs, onOpenSuscripcion, onFondoClick }) {
+export default function TopTab({ raw, refs, onOpenSuscripcion, onFondoClick, onVerEvolucion }) {
   const parseVar = (r) => {
     const v = parseFloat(r.valorVarPct);
     return isNaN(v) ? -Infinity : v;
@@ -156,7 +163,14 @@ export default function TopTab({ raw, refs, onOpenSuscripcion, onFondoClick }) {
           <span className="badge badge-ars">ARS</span>
           <span className="block-sub">Ordenado por variación diaria</span>
         </div>
-        <TopTable rows={top10ARS} refs={refs} onOpenSuscripcion={onOpenSuscripcion} onFondoClick={onFondoClick} moneda="ARS" />
+        <TopTable
+          rows={top10ARS}
+          refs={refs}
+          onOpenSuscripcion={onOpenSuscripcion}
+          onFondoClick={onFondoClick}
+          onVerEvolucion={onVerEvolucion}
+          moneda="ARS"
+        />
       </div>
 
       {/* USD */}
@@ -169,7 +183,14 @@ export default function TopTab({ raw, refs, onOpenSuscripcion, onFondoClick }) {
           <span className="badge badge-usb ml-4">USB</span>
           <span className="block-sub">Ordenado por variación diaria</span>
         </div>
-        <TopTable rows={top10USD} refs={refs} onOpenSuscripcion={onOpenSuscripcion} onFondoClick={onFondoClick} moneda="USD" />
+        <TopTable
+          rows={top10USD}
+          refs={refs}
+          onOpenSuscripcion={onOpenSuscripcion}
+          onFondoClick={onFondoClick}
+          onVerEvolucion={onVerEvolucion}
+          moneda="USD"
+        />
       </div>
     </div>
   );

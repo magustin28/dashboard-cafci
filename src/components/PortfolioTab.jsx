@@ -7,9 +7,19 @@ import { filtrarCartera, enriquecerCartera, dividirTenencias, resumenCartera } f
 import { PctCell, MonBadge, MoneyCell, VActualCell, CnvCell } from "./TableCells";
 import ConfirmDialog from "./ConfirmDialog";
 import Select from "./Select";
-import { IconX, IconSearch, IconFileText, IconChartColumn, IconInfo, IconTrash2, IconAlertTriangle } from "./Icons";
+import { IconX, IconSearch, IconFileText, IconChartColumn, IconChartLine, IconChartPie, IconInfo, IconTrash2, IconAlertTriangle } from "./Icons";
 
-export default function PortfolioTab({ raw, apiFecha, refs, onOpenSuscripcion, onOpenRescate, onOpenHistorial, onFondoClick }) {
+export default function PortfolioTab({
+  raw,
+  apiFecha,
+  refs,
+  onOpenSuscripcion,
+  onOpenRescate,
+  onOpenHistorial,
+  onFondoClick,
+  onVerEvolucion,
+  onVerCartera,
+}) {
   const { portfolio, deleteSuscripcion } = useAuth();
   const [subTab, setSubTab] = useState("actual");
   const [q, setQ] = useState("");
@@ -142,22 +152,22 @@ export default function PortfolioTab({ raw, apiFecha, refs, onOpenSuscripcion, o
                 <th className="col-acciones">Acciones</th>
                 <th className="col-fondo">Fondo</th>
                 <th className="col-moneda">Moneda</th>
-                <th className="col-cuotapartes">
+                <th className="col-cuotapartes td-imp">
                   Cuota-
                   <br />
                   partes
                 </th>
-                <th className="col-pond">
+                <th className="col-pond td-imp">
                   P. Suscrip.
                   <br />
                   Pond.
                 </th>
-                <th className="col-importe">
+                <th className="col-importe td-imp">
                   Importe
                   <br />
                   Suscrip.
                 </th>
-                <th className="col-vactual">
+                <th className="col-vactual td-imp">
                   Valor Actual
                   {apiFecha && <div className="th-date">{fechaCorta(apiFecha)}</div>}
                 </th>
@@ -165,7 +175,7 @@ export default function PortfolioTab({ raw, apiFecha, refs, onOpenSuscripcion, o
                   Rend.
                   <br />%
                 </th>
-                <th className="col-rendimp">
+                <th className="col-rendimp td-imp">
                   Rendimiento
                   <br />
                   Importe
@@ -237,7 +247,21 @@ export default function PortfolioTab({ raw, apiFecha, refs, onOpenSuscripcion, o
                           >
                             <IconFileText size={13} />
                           </button>
-                          {/* Fila 2: + y − (actual) o + y borrar (historico) */}
+                          {/* Fila 2: evolución y cartera del fondo. Las dos necesitan el código
+                              CAFCI, que viene en la fila de la planilla (`match`): si el fondo no
+                              está en la planilla del día no hay serie ni cartera que pedir, así que
+                              los botones no se dibujan. */}
+                          {r && (
+                            <>
+                              <button className="btn-port-action btn-evo" onClick={() => onVerEvolucion?.(r)} title="Ver evolución del valor">
+                                <IconChartLine size={13} />
+                              </button>
+                              <button className="btn-port-action btn-cartera" onClick={() => onVerCartera?.(r)} title="Ver composición de cartera">
+                                <IconChartPie size={13} />
+                              </button>
+                            </>
+                          )}
+                          {/* Fila 3: + y − (actual) o + y borrar (historico) */}
                           <button
                             className="btn-port-action btn-susc"
                             onClick={() => onOpenSuscripcion(item.fondo_nombre, item.moneda)}
@@ -272,22 +296,22 @@ export default function PortfolioTab({ raw, apiFecha, refs, onOpenSuscripcion, o
                       <td>
                         <MonBadge m={item.moneda} />
                       </td>
-                      <td>
+                      <td className="td-imp">
                         <span className="td-mono td-mono-sm">{cantFmt}</span>
                       </td>
-                      <td>
+                      <td className="td-imp">
                         <span className="td-mono td-mono-sm">{precFmt}</span>
                       </td>
-                      <td>
+                      <td className="td-imp">
                         <MoneyCell v={item.costoTotal} mon={item.moneda} />
                       </td>
-                      <td>
+                      <td className="td-imp">
                         <VActualCell v={item.vActual} costo={item.costoTotal} mon={item.moneda} />
                       </td>
                       <td>
                         <PctCell v={item.rendPct} />
                       </td>
-                      <td>
+                      <td className="td-imp">
                         <MoneyCell v={item.rendImporte} mon={item.moneda} colored />
                       </td>
                       <td>

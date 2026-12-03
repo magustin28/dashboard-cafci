@@ -3,7 +3,7 @@ import { useAuth } from "../context/useAuth";
 import { REG_MAP, HOR_MAP, parseFechaAPI, agruparFondos, nombreClase } from "../lib/utils";
 import { capaSuperior } from "../lib/historial";
 import { PctCell, PatCell, MonBadge, CnvCell } from "./TableCells";
-import { IconStar, IconInfo, IconPlus, IconChevronDown, IconChevronUp } from "./Icons";
+import { IconStar, IconInfo, IconPlus, IconChartLine, IconChevronDown, IconChevronUp } from "./Icons";
 
 // ── Agrupación por clase ──────────────────────────────────────────────────────
 // CAFCI publica una fila por CLASE (código CNV propio: comisiones y rendimiento distintos), así
@@ -14,14 +14,14 @@ import { IconStar, IconInfo, IconPlus, IconChevronDown, IconChevronUp } from "./
 //   · "Mejor" = mayor Var. Diaria % (la TEA sólo existe en Mi Portfolio, no en esta planilla).
 //   · Sólo se agrupa cuando hay MÁS DE UNA clase. Con una sola clase no hay nada que comparar y
 //     la fila se dibuja normal, sin desplegable.
-//   · Los botones de acción (favorito, info, agregar) van en CADA fila de clase, no en el
-//     resumen: lo que se agrega o se consulta es el fondo concreto (una clase), no el grupo.
+//   · Los botones de acción (favorito, info, evolución, agregar) van en CADA fila de clase, no en
+//     el resumen: lo que se agrega o se consulta es el fondo concreto (una clase), no el grupo.
 //     El resumen sólo lleva el botón de abrir/cerrar las clases.
 //   · Favoritos y Mi Portfolio NO se agrupan (esas pestañas tienen su propia lógica y el usuario
 //     puede tener una clase puntual, que desaparecería si se mostrara la "mejor").
 // activeTab llega desde App.jsx y sólo se usa para decidir si se agrupa: en "Favoritos" no se
 // agrupa (el favorito es una clase puntual y agrupar le mostraría otra).
-export default function FondosTable({ filtered, refs, activeTab, onOpenSuscripcion, onFondoClick }) {
+export default function FondosTable({ filtered, refs, activeTab, onOpenSuscripcion, onFondoClick, onVerEvolucion }) {
   const { user, favs, toggleFav } = useAuth();
   const [page, setPage] = useState(1);
   // 25 por hoja por defecto: con 50 la tabla quedaba en ~2.000px de scroll. El selector 25/50/100
@@ -112,7 +112,7 @@ export default function FondosTable({ filtered, refs, activeTab, onOpenSuscripci
   // Props que comparten las filas de clase: la fila normal de un grupo de una sola clase y las
   // filas de detalle de un grupo abierto. Se arma una vez por render en lugar de repetir ocho
   // props en cada llamada a <FilaClase>.
-  const filaProps = { refs, favs, user, toggleFav, onOpenSuscripcion, onFondoClick };
+  const filaProps = { refs, favs, user, toggleFav, onOpenSuscripcion, onFondoClick, onVerEvolucion };
 
   return (
     <div className="table-wrap">
@@ -330,7 +330,7 @@ function VarAnioCell({ r, refs }) {
 //   conAcciones = false → sólo la fila de resumen del grupo, que lleva el botón de abrir/cerrar.
 //   indentada   = true  → fila de detalle: se sangra el nombre para que se lea como "sub-ítem" del
 //                         grupo y se muestra sólo la clase (el nombre base ya está arriba).
-function FilaClase({ r, refs, favs, user, toggleFav, onOpenSuscripcion, onFondoClick, conAcciones = true, indentada = false }) {
+function FilaClase({ r, refs, favs, user, toggleFav, onOpenSuscripcion, onFondoClick, onVerEvolucion, conAcciones = true, indentada = false }) {
   const isFaved = favs.includes(r.fondo);
   const clase = nombreClase(r.fondo);
   return (
@@ -349,16 +349,19 @@ function FilaClase({ r, refs, favs, user, toggleFav, onOpenSuscripcion, onFondoC
             <button className="btn-port-action btn-info" onClick={() => onFondoClick && onFondoClick(r)} title="Ver detalle del fondo">
               <IconInfo size={13} />
             </button>
-            {user ? (
-              <button
-                className="btn-port-action btn-susc col-span-2"
-                onClick={() => onOpenSuscripcion(r.fondo, r.moneda)}
-                title="Agregar a mi portfolio"
-              >
+            {/* Fila 2: evolución del valor y, con sesión, agregar al portfolio. Sin sesión el
+                botón de evolución ocupa las dos columnas para no dejar un hueco. */}
+            <button
+              className={`btn-port-action btn-evo${user ? "" : " col-span-2"}`}
+              onClick={() => onVerEvolucion?.(r)}
+              title="Ver evolución del valor"
+            >
+              <IconChartLine size={13} />
+            </button>
+            {user && (
+              <button className="btn-port-action btn-susc" onClick={() => onOpenSuscripcion(r.fondo, r.moneda)} title="Agregar a mi portfolio">
                 <IconPlus size={13} />
               </button>
-            ) : (
-              <span />
             )}
           </div>
         )}

@@ -219,6 +219,23 @@ thead th.col-rank {
   width: 44px;
 }
 
+/* ── Importes del portfolio: las celdas numéricas anchas ──────────────────────────────────────
+   "Cuotapartes", "P. Suscrip. Pond.", "Importe Suscrip.", "Valor Actual" y "Rendimiento Importe"
+   son las columnas que más ancho piden: "+$ 150.000.000,00" en JetBrains Mono 12px son ~122px, más
+   el padding lateral de la celda. Con tres importes de 9 dígitos la tabla se pasaba del ancho útil
+   del .wrap (tope 1440px) y aparecía scroll horizontal incluso en un monitor grande, porque ahí no
+   aplica ninguno de los escalones de compresión del final de este archivo.
+   Acá se achica la tipografía (0.92em, que acompaña esos escalones en vez de fijar un px) y el
+   padding lateral SÓLO de estas celdas: la tabla entra sin scroll y los números siguen alineados
+   (tabular-nums, de .td-mono). La clase va en el <th> y en el <td> de cada columna. */
+.tbl-portfolio .td-imp {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.tbl-portfolio .td-imp .td-mono {
+  font-size: 0.92em;
+}
+
 /* TopTab: "Sociedad Gerente" es más angosta que en FondosTable */
 .tbl-top .col-gerente {
   min-width: 160px;
