@@ -235,6 +235,13 @@ thead th.col-rank {
 .tbl-portfolio .td-imp .td-mono {
   font-size: 0.92em;
 }
+/* La nota de la variación diaria (debajo del Valor Actual) va en em, NO en px: .tna-note es 9px
+   fijos y los escalones de compresión del final de este archivo lo bajan a 8,5px y 8px, así que en
+   una notebook quedaba ilegible y no acompañaba al importe de arriba. En em queda del mismo tamaño
+   que ese importe (0.92em) y escala con la tabla. */
+.tbl-portfolio .td-imp .tna-note {
+  font-size: 0.92em;
+}
 
 /* TopTab: "Sociedad Gerente" es más angosta que en FondosTable */
 .tbl-top .col-gerente {
