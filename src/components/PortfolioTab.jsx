@@ -307,12 +307,12 @@ export default function PortfolioTab({
                       </td>
                       <td className="td-imp">
                         <VActualCell v={item.vActual} costo={item.costoTotal} mon={item.moneda} />
-                        {/* Variación del DÍA en importe, con el mismo formato de nota que el
-                            "~ TNA ~" de la tabla de fondos. Es el importe del % de la columna
-                            "Var. Diaria %"; el acumulado contra el costo es el "Rendimiento
-                            Importe". */}
+                        {/* Variación del DÍA en importe. La clase .nota-celda comparte el estilo con
+                            el "~ TNA ~" de la tabla de fondos (.tna-note), pero con nombre propio:
+                            esto no es una TNA. Es el importe del % de la columna "Var. Diaria %";
+                            el acumulado contra el costo es el "Rendimiento Importe". */}
                         {item.varDiariaImporte !== null && (
-                          <div className={`tna-note ${claseSigno(item.varDiariaImporte)}`}>
+                          <div className={`nota-celda ${claseSigno(item.varDiariaImporte)}`}>
                             ~ {moneda(item.varDiariaImporte, item.moneda, { signo: true })} ~
                           </div>
                         )}

@@ -235,13 +235,6 @@ thead th.col-rank {
 .tbl-portfolio .td-imp .td-mono {
   font-size: 0.92em;
 }
-/* La nota de la variación diaria (debajo del Valor Actual) va en em, NO en px: .tna-note es 9px
-   fijos y los escalones de compresión del final de este archivo lo bajan a 8,5px y 8px, así que en
-   una notebook quedaba ilegible y no acompañaba al importe de arriba. En em queda del mismo tamaño
-   que ese importe (0.92em) y escala con la tabla. */
-.tbl-portfolio .td-imp .tna-note {
-  font-size: 0.92em;
-}
 
 /* TopTab: "Sociedad Gerente" es más angosta que en FondosTable */
 .tbl-top .col-gerente {
@@ -299,18 +292,33 @@ thead th.col-rank {
 .action-grid.flush {
   margin: 0;
 }
-.tna-note {
-  font-size: 9px;
+/* ── Nota chica debajo del dato de una celda ──────────────────────────────────────────────────
+   La usan el "~ TNA ~" de la tabla de fondos (.tna-note) y la variación del día en importe del
+   portfolio (.nota-celda). El estilo se escribe UNA sola vez, con las dos clases agrupadas: la
+   segunda existe para que el nombre diga qué es (una nota de celda), porque `.tna-note` no
+   describe la variación del día.
+   · El tamaño va en em y NO en px: .tna-note era 9px fijos y los escalones de compresión del final
+     de este archivo lo bajaban a 8,5px y 8px, así que en una notebook quedaba ilegible y no
+     acompañaba al dato de arriba. En em escala con la tabla (12px → 11,5px → 11px).
+   · La familia es la misma que el dato de arriba (.td-mono): los números se leen como una columna
+     y los dígitos quedan alineados (tabular-nums). */
+.tna-note,
+.nota-celda {
+  font-size: 0.92em;
   color: var(--text2);
   margin-top: 1px;
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
 }
-/* El importe de la variación diaria del portfolio va en la nota, con el color del signo. Hace
-   falta el selector compuesto: .pos/.neg se definen antes en este archivo, así que con una sola
-   clase ganaría el color gris de .tna-note. */
-.tna-note.pos {
+/* Color del signo: la variación del día puede ser positiva o negativa. Hace falta el selector
+   compuesto porque .pos/.neg se definen antes en este archivo: con una sola clase ganaría el gris
+   de la nota. */
+.tna-note.pos,
+.nota-celda.pos {
   color: var(--accent2);
 }
-.tna-note.neg {
+.tna-note.neg,
+.nota-celda.neg {
   color: var(--red);
 }
 /* Utilidades varias (Lote 4) */
@@ -616,9 +624,6 @@ tr.tr-clase td:first-child {
   .action-grid {
     width: 40px;
   }
-  .tna-note {
-    font-size: 8.5px;
-  }
 }
 /* Tercer paso: 1024px (tablet apaisada / ventana angosta). Acá ya no alcanza con comprimir: las
    cabeceras dejan de ir en una sola línea (white-space: normal) para bajar el ancho mínimo de la
@@ -667,8 +672,5 @@ tr.tr-clase td:first-child {
     width: 26px;
     height: 26px;
     font-size: 13px;
-  }
-  .tna-note {
-    font-size: 8px;
   }
 }
