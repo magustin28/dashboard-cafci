@@ -2,7 +2,7 @@ import { useState } from "react";
 import InformeModal from "./InformeModal";
 import { useAuth } from "../context/useAuth";
 import { fmtMoney } from "../lib/utils";
-import { fechaCorta } from "../lib/format";
+import { claseSigno, fechaCorta, moneda } from "../lib/format";
 import { filtrarCartera, enriquecerCartera, dividirTenencias, resumenCartera } from "../lib/portfolio";
 import { PctCell, MonBadge, MoneyCell, VActualCell, CnvCell } from "./TableCells";
 import ConfirmDialog from "./ConfirmDialog";
@@ -247,21 +247,7 @@ export default function PortfolioTab({
                           >
                             <IconFileText size={13} />
                           </button>
-                          {/* Fila 2: evolución y cartera del fondo. Las dos necesitan el código
-                              CAFCI, que viene en la fila de la planilla (`match`): si el fondo no
-                              está en la planilla del día no hay serie ni cartera que pedir, así que
-                              los botones no se dibujan. */}
-                          {r && (
-                            <>
-                              <button className="btn-port-action btn-evo" onClick={() => onVerEvolucion?.(r)} title="Ver evolución del valor">
-                                <IconChartLine size={13} />
-                              </button>
-                              <button className="btn-port-action btn-cartera" onClick={() => onVerCartera?.(r)} title="Ver composición de cartera">
-                                <IconChartPie size={13} />
-                              </button>
-                            </>
-                          )}
-                          {/* Fila 3: + y − (actual) o + y borrar (historico) */}
+                          {/* Fila 2: + y − (actual) o + y borrar (historico) */}
                           <button
                             className="btn-port-action btn-susc"
                             onClick={() => onOpenSuscripcion(item.fondo_nombre, item.moneda)}
@@ -281,6 +267,20 @@ export default function PortfolioTab({
                             <button className="btn-port-action btn-del" onClick={() => confirmDelete(item)} title="Eliminar posición">
                               <IconTrash2 size={13} />
                             </button>
+                          )}
+                          {/* Fila 3: cartera y evolución del fondo. Las dos necesitan el código
+                              CAFCI, que viene en la fila de la planilla (`match`): si el fondo no
+                              está en la planilla del día no hay serie ni cartera que pedir, así que
+                              los botones no se dibujan. */}
+                          {r && (
+                            <>
+                              <button className="btn-port-action btn-cartera" onClick={() => onVerCartera?.(r)} title="Ver composición de cartera">
+                                <IconChartPie size={13} />
+                              </button>
+                              <button className="btn-port-action btn-evo" onClick={() => onVerEvolucion?.(r)} title="Ver evolución del valor">
+                                <IconChartLine size={13} />
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -307,6 +307,15 @@ export default function PortfolioTab({
                       </td>
                       <td className="td-imp">
                         <VActualCell v={item.vActual} costo={item.costoTotal} mon={item.moneda} />
+                        {/* Variación del DÍA en importe, con el mismo formato de nota que el
+                            "~ TNA ~" de la tabla de fondos. Es el importe del % de la columna
+                            "Var. Diaria %"; el acumulado contra el costo es el "Rendimiento
+                            Importe". */}
+                        {item.varDiariaImporte !== null && (
+                          <div className={`tna-note ${claseSigno(item.varDiariaImporte)}`}>
+                            ~ {moneda(item.varDiariaImporte, item.moneda, { signo: true })} ~
+                          </div>
+                        )}
                       </td>
                       <td>
                         <PctCell v={item.rendPct} />

@@ -297,6 +297,15 @@ thead th.col-rank {
   color: var(--text2);
   margin-top: 1px;
 }
+/* El importe de la variación diaria del portfolio va en la nota, con el color del signo. Hace
+   falta el selector compuesto: .pos/.neg se definen antes en este archivo, así que con una sola
+   clase ganaría el color gris de .tna-note. */
+.tna-note.pos {
+  color: var(--accent2);
+}
+.tna-note.neg {
+  color: var(--red);
+}
 /* Utilidades varias (Lote 4) */
 .ml-auto {
   margin-left: auto;

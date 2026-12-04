@@ -349,8 +349,13 @@ function FilaClase({ r, refs, favs, user, toggleFav, onOpenSuscripcion, onFondoC
             <button className="btn-port-action btn-info" onClick={() => onFondoClick && onFondoClick(r)} title="Ver detalle del fondo">
               <IconInfo size={13} />
             </button>
-            {/* Fila 2: evolución del valor y, con sesión, agregar al portfolio. Sin sesión el
-                botón de evolución ocupa las dos columnas para no dejar un hueco. */}
+            {/* Fila 2: agregar al portfolio (con sesión) y evolución del valor. Sin sesión el botón
+                de evolución ocupa las dos columnas para no dejar un hueco. */}
+            {user && (
+              <button className="btn-port-action btn-susc" onClick={() => onOpenSuscripcion(r.fondo, r.moneda)} title="Agregar a mi portfolio">
+                <IconPlus size={13} />
+              </button>
+            )}
             <button
               className={`btn-port-action btn-evo${user ? "" : " col-span-2"}`}
               onClick={() => onVerEvolucion?.(r)}
@@ -358,11 +363,6 @@ function FilaClase({ r, refs, favs, user, toggleFav, onOpenSuscripcion, onFondoC
             >
               <IconChartLine size={13} />
             </button>
-            {user && (
-              <button className="btn-port-action btn-susc" onClick={() => onOpenSuscripcion(r.fondo, r.moneda)} title="Agregar a mi portfolio">
-                <IconPlus size={13} />
-              </button>
-            )}
           </div>
         )}
       </td>

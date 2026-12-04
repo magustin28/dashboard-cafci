@@ -88,6 +88,26 @@ test("dividirTenencias: separa lo que sigue en cartera de lo rescatado", () => {
   );
 });
 
+test("enriquecerCartera: variación del día en importe (valor de hoy contra el anterior)", () => {
+  // 200 cuotapartes y el valor por mil pasa de 19.500 a 20.000 → 0,5 por cuotaparte → +100.
+  const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
+  const [a] = enriquecerCartera(cartera, conAnterior, "2026-02-01");
+  assert.equal(a.vActual, 4000);
+  assert.equal(a.varDiariaImporte, 100);
+});
+
+test("enriquecerCartera: la variación del día en importe puede ser negativa", () => {
+  const bajando = [{ fondo: "Fondo A", valor: "20000", valorAnt: "20200", valorVarPct: "-0.9901" }];
+  const [a] = enriquecerCartera(cartera, bajando, "2026-02-01");
+  assert.equal(a.varDiariaImporte, -40); // 200 × (20000 − 20200) / 1000
+});
+
+test("enriquecerCartera: sin valor anterior no hay variación del día en importe", () => {
+  // planilla no trae `valorAnt` (es lo que pasa si CAFCI no publica el día anterior).
+  const [a] = enriquecerCartera(cartera, planilla, "2026-02-01");
+  assert.equal(a.varDiariaImporte, null);
+});
+
 test("resumenCartera: totales, porcentaje y clase de color", () => {
   const { actual } = dividirTenencias(enriquecerCartera(cartera, planilla, "2026-02-01"));
   const r = resumenCartera(actual);

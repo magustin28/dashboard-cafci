@@ -77,15 +77,8 @@ function TopTable({ rows, refs, onOpenSuscripcion, onFondoClick, onVerEvolucion,
                     <button className="btn-port-action btn-info" onClick={() => onFondoClick && onFondoClick(r)} title="Ver detalle del fondo">
                       <IconInfo size={13} />
                     </button>
-                    {/* Fila 2: evolución del valor y, con sesión, agregar al portfolio. Sin sesión
+                    {/* Fila 2: agregar al portfolio (con sesión) y evolución del valor. Sin sesión
                         el botón de evolución ocupa las dos columnas para no dejar un hueco. */}
-                    <button
-                      className={`btn-port-action btn-evo${user ? "" : " col-span-2"}`}
-                      onClick={() => onVerEvolucion?.(r)}
-                      title="Ver evolución del valor"
-                    >
-                      <IconChartLine size={13} />
-                    </button>
                     {user && (
                       <button
                         className="btn-port-action btn-susc"
@@ -95,6 +88,13 @@ function TopTable({ rows, refs, onOpenSuscripcion, onFondoClick, onVerEvolucion,
                         <IconPlus size={13} />
                       </button>
                     )}
+                    <button
+                      className={`btn-port-action btn-evo${user ? "" : " col-span-2"}`}
+                      onClick={() => onVerEvolucion?.(r)}
+                      title="Ver evolución del valor"
+                    >
+                      <IconChartLine size={13} />
+                    </button>
                   </div>
                 </td>
                 <td className="td-fondo">{r.fondo || "—"}</td>

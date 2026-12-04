@@ -80,6 +80,15 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
       const vActual = precioActual !== null ? cpDisponibles * precioActual : null;
       const rendPct = vActual !== null && costoTotal > 0 ? ((vActual - costoTotal) / costoTotal) * 100 : null;
       const varDiariaPct = match ? parseFloat(match.valorVarPct) : null;
+      // Variación del DÍA en importe: cuotapartes × (valor de hoy − valor de ayer), los dos por mil
+      // cuotapartes. Es el importe que corresponde al % de la columna "Var. Diaria %", calculado
+      // con el valor anterior de la planilla y NO derivado del %, para no arrastrar su redondeo.
+      // null si la planilla no trae el valor anterior o la posición no tiene tenencia.
+      const valorAntMil = match ? parseFloat(match.valorAnt) : null;
+      const varDiariaImporte =
+        cpDisponibles > 0 && vActual !== null && valorAntMil !== null && !isNaN(valorAntMil)
+          ? Math.round(((cpDisponibles * (valorMilCp - valorAntMil)) / 1000) * 100) / 100
+          : null;
       const rendImporte = vActual !== null ? Math.round((vActual - costoTotal) * 100) / 100 : null;
       // TNA/TEM/TEA ponderadas por cuotapartes de cada suscripción individual
       let tna = null,
@@ -120,7 +129,7 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
           tem = (Math.pow(1 + tea / 100, 1 / 12) - 1) * 100;
         }
       }
-      return { ...item, match, costoTotal, precioActual, vActual, rendPct, varDiariaPct, rendImporte, tna, tem, tea };
+      return { ...item, match, costoTotal, precioActual, vActual, rendPct, varDiariaPct, varDiariaImporte, rendImporte, tna, tem, tea };
     });
 }
 
