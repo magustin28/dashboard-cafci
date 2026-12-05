@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/useAuth";
-import { moneda as fmtMoneda, cuotapartes, nombreMoneda } from "../lib/format";
+import { moneda as fmtMoneda, cuotapartes, nombreMoneda, claseSigno, signoDe } from "../lib/format";
 import { useModalClose } from "../hooks/useModalClose";
 import { IconLock, IconX } from "./Icons";
 
@@ -143,9 +143,9 @@ export default function RescateModal({ fondoInicial, monedaInicial, onClose }) {
             </div>
             <div className="resc-preview-row total">
               <span>Rendimiento</span>
-              <span className={preview.rendimiento >= 0 ? "pos" : "neg"}>
-                {preview.rendimiento >= 0 ? "+" : "-"}
-                {fmt(preview.rendimiento)} ({preview.rendimiento >= 0 ? "+" : ""}
+              <span className={claseSigno(preview.rendimiento)}>
+                {signoDe(preview.rendimiento) !== 0 ? (preview.rendimiento > 0 ? "+" : "-") : ""}
+                {fmt(preview.rendimiento)} ({signoDe(preview.rendimiento) > 0 ? "+" : ""}
                 {preview.rendPct.toFixed(2)}%)
               </span>
             </div>

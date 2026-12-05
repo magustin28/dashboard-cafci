@@ -66,7 +66,7 @@ test("enriquecerCartera: match con la planilla y cálculo de rendimiento", () =>
   assert.equal(a.costoTotal, 3000); // 200 × 15
   assert.equal(a.vActual, 4000);
   assert.equal(a.rendImporte, 1000);
-  assert.ok(Math.abs(a.rendPct - (1000 / 3000) * 100) < 1e-9);
+  assert.equal(a.rendPct, 33.33); // (4000 − 3000) / 3000 × 100, redondeado a 2 decimales
   assert.equal(a.varDiariaPct, 1.5);
   assert.ok(a.tna !== null); // ponderada por las dos suscripciones
 
@@ -217,6 +217,32 @@ test("enriquecerCartera: la fecha de la suscripción se compara por día, en cua
   assert.equal(enriquecerCartera(enDdmmaaaa, conAnterior, "2026-01-11")[0].varDiariaImporte, 50);
 });
 
+test("enriquecerCartera: los importes salen redondeados a centavos (sin ruido de coma flotante)", () => {
+  // Caso real (Super Ahorro Plus - Clase A, 04/12): la suscripción se cargó al valor EXACTO del día
+  // de la planilla. El costo y el valor actual se calculan por caminos distintos (precio ponderado
+  // del grupo vs valor / 1000), así que quedaban a 1 ULP: el rendimiento daba 1,86e-14 en vez de 0 y
+  // las celdas "Valor Actual" y "Rend. %" se pintaban de verde.
+  const cp = "117288.4742";
+  const exacta = [{ fondo: "Fondo A", valor: "682078.956", valorAnt: "681746.012", valorVarPct: "0.049" }];
+  const susc = [
+    {
+      id: "x1",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: cp,
+      precio_compra: "682.078956",
+      cantidad: cp,
+      fecha_compra: "2026-12-04",
+    },
+  ];
+  const [a] = enriquecerCartera(susc, exacta, "2026-12-04");
+  assert.equal(a.costoTotal, 80000000.03);
+  assert.equal(a.vActual, a.costoTotal); // los dos al mismo centavo
+  assert.equal(a.rendPct, 0); // exacto: no 1,86e-14
+  assert.equal(a.rendImporte, 0);
+  assert.equal(a.tna, null); // la suscripción es del día de la planilla: no hay días para anualizar
+});
+
 test("resumenCartera: totales, porcentaje y clase de color", () => {
   const { actual } = dividirTenencias(enriquecerCartera(cartera, planilla, "2026-02-01"));
   const r = resumenCartera(actual);
@@ -225,7 +251,7 @@ test("resumenCartera: totales, porcentaje y clase de color", () => {
   assert.equal(r.vARS, 4000);
   assert.equal(r.rendARS, 1000);
   assert.equal(r.clsARS, "g");
-  assert.ok(Math.abs(r.rendARSpct - (1000 / 3000) * 100) < 1e-9);
+  assert.equal(r.rendARSpct, 33.33); // (4000 − 3000) / 3000 × 100, redondeado a 2 decimales
   assert.equal(r.rendUSDpct, null);
   assert.equal(r.clsUSD, "y");
 });

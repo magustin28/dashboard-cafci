@@ -61,11 +61,41 @@ export function porcentaje(v, dec = 2, { signo = true, agrupado = false } = {}) 
   return (signo && n > 0 ? "+" : "") + texto + "%";
 }
 
-/** Clase CSS de color según el signo: "pos", "neg" o "zero" (ver table.css). */
-export function claseSigno(v) {
+/**
+ * Tolerancia para comparar valores que se muestran con `dec` decimales: media unidad del último
+ * decimal. Por debajo de eso dos números se IMPRIMEN igual, así que la diferencia es ruido de coma
+ * flotante: el mismo número calculado por dos caminos distintos queda a 1 ULP de distancia (una
+ * posición cargada al valor exacto del día daba un "rendimiento" de 1,86e-14 y se pintaba verde).
+ */
+function tolerancia(dec = 2) {
+  return 0.5 * Math.pow(10, -dec);
+}
+
+/**
+ * Signo de `v` tolerando ese ruido: -1, 0 o 1. `dec` es la cantidad de decimales con la que se
+ * muestra el valor, de donde sale la tolerancia. Un 0 quiere decir "se imprime igual a cero": no
+ * lleva color ni signo +/−.
+ */
+export function signoDe(v, dec = 2) {
   const n = typeof v === "number" ? v : parseFloat(v);
-  if (isNaN(n) || n === 0) return "zero";
-  return n > 0 ? "pos" : "neg";
+  if (isNaN(n)) return 0;
+  const tol = tolerancia(dec);
+  if (n > tol) return 1;
+  if (n < -tol) return -1;
+  return 0;
+}
+
+/** Clase CSS de color según el signo: "pos", "neg" o "zero" (ver table.css). */
+export function claseSigno(v, dec = 2) {
+  const s = signoDe(v, dec);
+  return s > 0 ? "pos" : s < 0 ? "neg" : "zero";
+}
+
+/** Redondea a `dec` decimales (2 por defecto): la precisión con la que se muestran los valores. */
+export function redondear(v, dec = 2) {
+  if (v === null || v === undefined || isNaN(v)) return v;
+  const f = Math.pow(10, dec);
+  return Math.round(v * f) / f;
 }
 
 /** Color de texto para una variación: verde desde 0, rojo si es negativa. */

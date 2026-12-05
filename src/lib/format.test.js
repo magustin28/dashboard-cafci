@@ -11,6 +11,8 @@ import {
   moneda,
   porcentaje,
   claseSigno,
+  signoDe,
+  redondear,
   colorVariacion,
   fechaCorta,
   fechaCompleta,
@@ -75,6 +77,30 @@ test("claseSigno: pos, neg o zero", () => {
   assert.equal(claseSigno(-1), "neg");
   assert.equal(claseSigno(0), "zero");
   assert.equal(claseSigno("x"), "zero");
+});
+
+test("claseSigno/signoDe: toleran el ruido de coma flotante (media unidad del último decimal)", () => {
+  // 1,86e-14 es el "rendimiento" de una posición cargada al valor exacto del día: el mismo número
+  // calculado por dos caminos distintos queda a 1 ULP. No puede pintarse de verde ni llevar "+".
+  assert.equal(signoDe(1.86e-14), 0);
+  assert.equal(signoDe(-1.49e-8), 0);
+  assert.equal(claseSigno(1.86e-14), "zero");
+  assert.equal(claseSigno(0.0049), "zero"); // menos de medio centavo: se imprime 0,00
+  assert.equal(claseSigno(0.0051), "pos"); // ya cambia el segundo decimal
+  assert.equal(claseSigno(-0.0051), "neg");
+  assert.equal(claseSigno(0.0004, 3), "zero"); // con 3 decimales el umbral baja a 0,0005
+  assert.equal(claseSigno(0.0006, 3), "pos");
+  assert.equal(signoDe(0.01), 1);
+  assert.equal(signoDe(-0.01), -1);
+  assert.equal(signoDe("x"), 0);
+});
+
+test("redondear: 2 decimales por defecto, y respeta null/NaN", () => {
+  assert.equal(redondear(80000000.03316893), 80000000.03);
+  assert.equal(redondear(33.333333), 33.33);
+  assert.equal(redondear(1.23456, 3), 1.235);
+  assert.equal(redondear(null), null);
+  assert.ok(isNaN(redondear(NaN)));
 });
 
 test("colorVariacion: verde desde cero, rojo si es negativa", () => {

@@ -9,6 +9,7 @@ import {
   // Alias: el componente recibe un prop `moneda` (la del fondo), que taparía este import.
   moneda as fmtMoneda,
   claseSigno,
+  signoDe,
 } from "../lib/format";
 import { useModalClose } from "../hooks/useModalClose";
 import SuscripcionModal from "./SuscripcionModal";
@@ -26,7 +27,7 @@ const pctSpan = (v) => {
   // Clase .pos/.neg (verde/rojo del tema) en vez de var(--pos)/var(--neg), que no existían.
   return (
     <span className={claseSigno(n)}>
-      {n > 0 ? "+" : ""}
+      {signoDe(n) > 0 ? "+" : ""}
       {n.toFixed(2)}%
     </span>
   );
@@ -304,8 +305,8 @@ export default function HistorialModal({ fondoNombre, moneda, raw, onClose }) {
             </div>
             <div className="hist-kpi">
               <div className="hist-kpi-label">Gan./Pérd. realizada</div>
-              <div className={`hist-kpi-val ${ganRealizada >= 0 ? "pos" : "neg"}`}>
-                {ganRealizada >= 0 ? "+" : ""}
+              <div className={`hist-kpi-val ${claseSigno(ganRealizada)}`}>
+                {signoDe(ganRealizada) > 0 ? "+" : ""}
                 {fmt(ganRealizada)}
               </div>
             </div>
@@ -431,7 +432,8 @@ export default function HistorialModal({ fondoNombre, moneda, raw, onClose }) {
                   rescates.flatMap((r) => {
                     const detalles = r.rescate_detalles || [];
                     const esCompuesto = detalles.length > 1;
-                    const rendPos = parseFloat(r.rendimiento) >= 0;
+                    const rendCls = claseSigno(parseFloat(r.rendimiento));
+                    const rendPos = signoDe(parseFloat(r.rendimiento)) > 0;
                     const rendPct = parseFloat(r.costo_total) > 0 ? (parseFloat(r.rendimiento) / parseFloat(r.costo_total)) * 100 : null;
                     const totalCp = detalles.reduce((s, d) => s + parseFloat(d.cuotapartes_consumidas), 0);
                     const precPond =
@@ -488,7 +490,7 @@ export default function HistorialModal({ fondoNombre, moneda, raw, onClose }) {
                             {td(fmt(r.importe_venta))}
                             {td(fmt(r.costo_total))}
                             {td(
-                              <span className={rendPos ? "pos" : "neg"}>
+                              <span className={rendCls}>
                                 {rendPos ? "+" : ""}
                                 {fmt(r.rendimiento)}
                               </span>,
@@ -552,8 +554,8 @@ export default function HistorialModal({ fondoNombre, moneda, raw, onClose }) {
                                       <td className="td-num">{fmtPrecio(d.precio_rescate)}</td>
                                       <td className="td-num">{fmt(d.venta)}</td>
                                       <td className="td-num">{fmt(d.costo)}</td>
-                                      <td className={`${parseFloat(d.rendimiento) >= 0 ? "pos" : "neg"} td-num`}>
-                                        {parseFloat(d.rendimiento) >= 0 ? "+" : ""}
+                                      <td className={`${claseSigno(parseFloat(d.rendimiento))} td-num`}>
+                                        {signoDe(parseFloat(d.rendimiento)) > 0 ? "+" : ""}
                                         {fmt(d.rendimiento)}
                                       </td>
                                       <td className="td-num">{pctSpan(dRendPct)}</td>

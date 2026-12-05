@@ -1,7 +1,7 @@
 // Celdas de tabla compartidas. Estaban duplicadas en FondosTable, TopTab y PortfolioTab con
 // diferencias mínimas (decimales por defecto y escalas de patrimonio). Una sola versión evita
 // que la misma columna se vea distinta según la pestaña.
-import { claseSigno, simboloMoneda } from "../lib/format";
+import { claseSigno, signoDe, simboloMoneda } from "../lib/format";
 import { fmtPat, fondoLink } from "../lib/utils";
 
 /** Porcentaje con signo y color. `decimals` = 2 por defecto (FondosTable y TopTab usan 3). */
@@ -10,9 +10,11 @@ export function PctCell({ v, decimals = 2 }) {
   if (v === null || v === undefined || v === "" || isNaN(n)) {
     return <span className="td-mono zero">—</span>;
   }
+  // Signo y color con la tolerancia de los `decimals` que se muestran: un valor que se imprime
+  // "0,00" (o "0.000" con 3 decimales) no lleva "+" ni se pinta.
   return (
-    <span className={`td-mono ${claseSigno(n)}`}>
-      {n > 0 ? "+" : ""}
+    <span className={`td-mono ${claseSigno(n, decimals)}`}>
+      {signoDe(n, decimals) > 0 ? "+" : ""}
       {n.toFixed(decimals)}%
     </span>
   );
@@ -59,7 +61,7 @@ export function MoneyCell({ v, mon, colored }) {
     return <span className="td-mono zero">—</span>;
   }
   const cls = colored ? claseSigno(n) : "";
-  const signo = colored && n !== 0 ? (n > 0 ? "+" : "-") : "";
+  const signo = colored && signoDe(n) !== 0 ? (n > 0 ? "+" : "-") : "";
   const valor = Math.abs(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (
     <span className={`td-mono ${cls} nowrap`}>
@@ -76,7 +78,9 @@ export function VActualCell({ v, costo, mon }) {
   if (v === null || v === undefined || v === "" || isNaN(n)) {
     return <span className="td-mono zero">—</span>;
   }
-  const cls = n > costo ? "pos" : n < costo ? "neg" : "zero";
+  // Contra el costo con la misma tolerancia: si los dos importes se imprimen iguales (pasa cuando la
+  // suscripción se cargó al valor exacto del día de la planilla) la celda va neutral, no verde.
+  const cls = claseSigno(n - costo);
   return (
     <span className={`td-mono ${cls} nowrap fw-600`}>
       {simboloMoneda(mon)}

@@ -167,3 +167,27 @@ suscripción, no la variación de una jornada.
 
 **Consecuencia:** la distinción queda explícita en los dos encabezados — "Valor Actual ~ var. diaria ~"
 (día) contra "Rendimiento Total" (acumulado). Es un cambio de etiqueta: el cálculo no se toca.
+
+## 12. Los colores de signo toleran el ruido de coma flotante (y los cálculos se redondean a lo que se muestra)
+
+**Decisión:** dos cambios que apuntan al mismo problema:
+
+1. `signoDe` / `claseSigno` (`lib/format.js`) comparan con una **tolerancia** en vez de contra cero
+   exacto: media unidad del último decimal que se muestra (medio centavo con 2 decimales, 0,0005 con
+   3). Un valor que se imprime igual a cero no lleva color ni signo `+`. `VActualCell` usa la misma
+   función contra el costo (`claseSigno(vActual - costoTotal)`).
+2. Los valores derivados de "Mi Portfolio" (`lib/portfolio.js`) se **redondean a la precisión con la
+   que se muestran**: importes a centavos, porcentajes a 2 decimales.
+
+**Por qué:** el costo y el valor actual se calculan por caminos distintos (el precio ponderado del
+grupo divide por las cuotapartes; el valor actual divide el valor de la planilla por 1000), así que el
+mismo número puede quedar a **1 ULP** de distancia. Caso real ("Super Ahorro Plus - Clase A", cargada
+al valor exacto del 04/12): `costoTotal = 80000000.03316893` contra `vActual = 80000000.03316894`
+—diferencia 1,49e-8, invisible: los dos se imprimen `$ 80.000.000,03`— y el `>` exacto pintaba el
+"Valor Actual" de verde. El "Rend. %" mostraba `+0,00 %` en verde por lo mismo (`rendPct = 1,86e-14`).
+
+**Consecuencia:** un cero real (o un `—`) va neutral en toda la app: la tabla de Mi Portfolio, el
+informe PDF, el historial y los modales. En la tabla de Fondos, una variación que se imprime
+`+0.000 %` pasa a neutral (es la misma regla: lo que se muestra igual a cero no es positivo). El
+redondeo es defensa en profundidad: los datos que salen de `portfolio.js` ya vienen exactos, así que
+la comparación no depende de la tolerancia.

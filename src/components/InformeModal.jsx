@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { sb } from "../lib/supabase";
 import { toast } from "../lib/utils";
-import { fechaCompleta, cuotapartes, precioCuotaparte, moneda, porcentaje, hoyCompleta } from "../lib/format";
+import { fechaCompleta, cuotapartes, precioCuotaparte, moneda, porcentaje, hoyCompleta, claseSigno, signoDe } from "../lib/format";
 import { abrirInformePDF } from "../lib/informePdf";
 import { useModalClose } from "../hooks/useModalClose";
 import { IconX, IconFileText } from "./Icons";
@@ -108,11 +108,11 @@ export default function InformeModal({ enriched, apiFecha, onClose }) {
               </div>
               <div className="inf-kpi">
                 <div className="inf-kpi-label">Valor Actual ARS</div>
-                <div className={`inf-kpi-val ${vARS >= totalARS ? "pos" : "neg"}`}>{fmtMon(vARS, "ARS")}</div>
+                <div className={`inf-kpi-val ${claseSigno(vARS - totalARS)}`}>{fmtMon(vARS, "ARS")}</div>
               </div>
               <div className="inf-kpi">
                 <div className="inf-kpi-label">Rendimiento ARS</div>
-                <div className={`inf-kpi-val ${rendARS >= 0 ? "pos" : "neg"}`}>
+                <div className={`inf-kpi-val ${claseSigno(rendARS)}`}>
                   {fmtMonSigned(rendARS, "ARS")} ({fmtPct(totalARS > 0 ? (rendARS / totalARS) * 100 : null)})
                 </div>
               </div>
@@ -127,11 +127,11 @@ export default function InformeModal({ enriched, apiFecha, onClose }) {
               </div>
               <div className="inf-kpi">
                 <div className="inf-kpi-label">Valor Actual USD</div>
-                <div className={`inf-kpi-val ${vUSD >= totalUSD ? "pos" : "neg"}`}>{fmtMon(vUSD, "USD")}</div>
+                <div className={`inf-kpi-val ${claseSigno(vUSD - totalUSD)}`}>{fmtMon(vUSD, "USD")}</div>
               </div>
               <div className="inf-kpi">
                 <div className="inf-kpi-label">Rendimiento USD</div>
-                <div className={`inf-kpi-val ${rendUSD >= 0 ? "pos" : "neg"}`}>
+                <div className={`inf-kpi-val ${claseSigno(rendUSD)}`}>
                   {fmtMonSigned(rendUSD, "USD")} ({fmtPct(totalUSD > 0 ? (rendUSD / totalUSD) * 100 : null)})
                 </div>
               </div>
@@ -163,12 +163,14 @@ export default function InformeModal({ enriched, apiFecha, onClose }) {
                 <td>{fmtCp(item.cuotapartes_disponibles)}</td>
                 <td>{fmtPrecio(item.precio_compra)}</td>
                 <td>{item.costoTotal != null ? fmtMon(item.costoTotal, item.moneda) : "—"}</td>
-                <td className={`${item.vActual >= item.costoTotal ? "pos" : "neg"} fw-600`}>
+                <td className={`${claseSigno(item.vActual - item.costoTotal)} fw-600`}>
                   {item.vActual != null ? fmtMon(item.vActual, item.moneda) : "—"}
                 </td>
-                <td className={item.rendPct >= 0 ? "pos" : "neg"}>{fmtPct(item.rendPct)}</td>
-                <td className={item.tna >= 0 ? "pos" : "neg"}>{fmtPct(item.tna)}</td>
-                <td className={item.tea >= 0 ? "pos" : "neg"}>{fmtPct(item.tea)}</td>
+                {/* claseSigno y no `>= 0`: con null daba verde (`null >= 0` es true) y con un cero
+                    real también, así que el "—" y el 0,00 salían pintados como si fueran ganancia. */}
+                <td className={claseSigno(item.rendPct)}>{fmtPct(item.rendPct)}</td>
+                <td className={claseSigno(item.tna)}>{fmtPct(item.tna)}</td>
+                <td className={claseSigno(item.tea)}>{fmtPct(item.tea)}</td>
               </tr>
             ))}
           </tbody>
@@ -243,7 +245,8 @@ export default function InformeModal({ enriched, apiFecha, onClose }) {
                           totalCp > 0
                             ? detalles.reduce((s, d) => s + parseFloat(d.cuotapartes_consumidas) * parseFloat(d.precio_compra), 0) / totalCp
                             : 0;
-                        const rendPos = parseFloat(r.rendimiento) >= 0;
+                        const rendCls = claseSigno(parseFloat(r.rendimiento));
+                        const rendPos = signoDe(parseFloat(r.rendimiento)) > 0;
                         const rendPct = parseFloat(r.costo_total) > 0 ? (parseFloat(r.rendimiento) / parseFloat(r.costo_total)) * 100 : null;
                         const dias = detalles.length === 1 ? detalles[0].dias : null;
                         const tna = dias > 0 ? (parseFloat(r.rendimiento) / parseFloat(r.costo_total) / dias) * 360 * 100 : null;
@@ -255,13 +258,13 @@ export default function InformeModal({ enriched, apiFecha, onClose }) {
                             <td>{fmtPrecio(r.precio_rescate)}</td>
                             <td>{fmtMon(r.importe_venta, item.moneda)}</td>
                             <td>{fmtMon(r.costo_total, item.moneda)}</td>
-                            <td className={rendPos ? "pos" : "neg"}>
+                            <td className={rendCls}>
                               {rendPos ? "+" : ""}
                               {fmtMon(r.rendimiento, item.moneda)}
                             </td>
-                            <td className={rendPos ? "pos" : "neg"}>{fmtPct(rendPct)}</td>
+                            <td className={claseSigno(rendPct)}>{fmtPct(rendPct)}</td>
                             <td className="td-center">{dias ?? "—"}</td>
-                            <td className={tna >= 0 ? "pos" : "neg"}>{fmtPct(tna)}</td>
+                            <td className={claseSigno(tna)}>{fmtPct(tna)}</td>
                           </tr>
                         );
                       })}

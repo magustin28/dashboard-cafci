@@ -1,3 +1,4 @@
+import { redondear, signoDe } from "./format.js";
 import { parseFechaAPI } from "./utils.js";
 
 // ── Lógica de "Mi Portfolio" ────────────────────────────────────────────────────────────────
@@ -99,11 +100,15 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
       const match = raw.find((r) => r.fondo === item.fondo_nombre);
       // Costo basado en cuotapartes DISPONIBLES (refleja la posición actual tras los rescates)
       const cpDisponibles = parseFloat(item.cuotapartes_disponibles);
-      const costoTotal = cpDisponibles * parseFloat(item.precio_compra);
+      // Los importes se redondean a centavos, que es la precisión con la que se muestran: el costo y
+      // el valor actual se calculan por caminos distintos (precio ponderado del grupo vs valor / 1000)
+      // y sin redondear quedaban a 1 ULP de distancia, así que un rendimiento real de CERO daba
+      // 1,86e-14 y las celdas se pintaban de verde (ver tolerancia/signoDe en lib/format).
+      const costoTotal = redondear(cpDisponibles * parseFloat(item.precio_compra));
       const valorMilCp = match ? parseFloat(match.valor) : null;
       const precioActual = valorMilCp !== null && !isNaN(valorMilCp) ? valorMilCp / 1000 : null;
-      const vActual = precioActual !== null ? cpDisponibles * precioActual : null;
-      const rendPct = vActual !== null && costoTotal > 0 ? ((vActual - costoTotal) / costoTotal) * 100 : null;
+      const vActual = precioActual !== null ? redondear(cpDisponibles * precioActual) : null;
+      const rendPct = vActual !== null && costoTotal > 0 ? redondear(((vActual - costoTotal) / costoTotal) * 100) : null;
       const varDiariaPct = match ? parseFloat(match.valorVarPct) : null;
       // Variación del DÍA en importe: cuotapartes × (valor de hoy − valor de ayer), los dos por mil
       // cuotapartes. Es el importe que corresponde al % de la columna "Var. Diaria %", calculado
@@ -117,9 +122,9 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
       const cpAyer = cuotapartesDeAyer(item, fechaAPI);
       const varDiariaImporte =
         cpAyer > 0.000001 && vActual !== null && valorAntMil !== null && !isNaN(valorAntMil)
-          ? Math.round(((cpAyer * (valorMilCp - valorAntMil)) / 1000) * 100) / 100
+          ? redondear((cpAyer * (valorMilCp - valorAntMil)) / 1000)
           : null;
-      const rendImporte = vActual !== null ? Math.round((vActual - costoTotal) * 100) / 100 : null;
+      const rendImporte = vActual !== null ? redondear(vActual - costoTotal) : null;
       // TNA/TEM/TEA ponderadas por cuotapartes de cada suscripción individual
       let tna = null,
         tem = null,
@@ -146,9 +151,9 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
           sumTea += cp * tea_i;
         });
         if (sumCp > 0) {
-          tna = sumTna / sumCp;
-          tem = sumTem / sumCp;
-          tea = sumTea / sumCp;
+          tna = redondear(sumTna / sumCp);
+          tem = redondear(sumTem / sumCp);
+          tea = redondear(sumTea / sumCp);
         }
       } else if (vActual !== null && costoTotal > 0 && fechaAPI && item.fecha_compra) {
         // Fallback para una suscripción única sin _suscripciones
@@ -157,6 +162,10 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
           tna = (rendImporte / costoTotal / dias) * 360 * 100;
           tea = (Math.pow(1 + tna / 100 / 365, 365) - 1) * 100;
           tem = (Math.pow(1 + tea / 100, 1 / 12) - 1) * 100;
+          // El redondeo va al final: si se redondeara tna antes, el error se arrastraría a tea y tem.
+          tna = redondear(tna);
+          tea = redondear(tea);
+          tem = redondear(tem);
         }
       }
       return { ...item, match, costoTotal, precioActual, vActual, rendPct, varDiariaPct, varDiariaImporte, rendImporte, tna, tem, tea };
@@ -178,9 +187,13 @@ export function resumenCartera(tenenciaActual) {
   const vUSD = tenenciaActual.filter((i) => i.moneda !== "ARS" && i.vActual !== null).reduce((s, i) => s + i.vActual, 0);
   const rendARS = tenenciaActual.filter((i) => i.moneda === "ARS" && i.rendImporte !== null).reduce((s, i) => s + i.rendImporte, 0);
   const rendUSD = tenenciaActual.filter((i) => i.moneda !== "ARS" && i.rendImporte !== null).reduce((s, i) => s + i.rendImporte, 0);
-  const rendARSpct = totalARS > 0 && vARS > 0 ? ((vARS - totalARS) / totalARS) * 100 : null;
-  const rendUSDpct = totalUSD > 0 && vUSD > 0 ? ((vUSD - totalUSD) / totalUSD) * 100 : null;
-  const clsARS = rendARS > 0 ? "g" : rendARS < 0 ? "r" : "y";
-  const clsUSD = rendUSD > 0 ? "g" : rendUSD < 0 ? "r" : "y";
+  const rendARSpct = totalARS > 0 && vARS > 0 ? redondear(((vARS - totalARS) / totalARS) * 100) : null;
+  const rendUSDpct = totalUSD > 0 && vUSD > 0 ? redondear(((vUSD - totalUSD) / totalUSD) * 100) : null;
+  // signoDe: la suma de importes ya redondeados puede dar 1e-18 en vez de 0 (0,01 + 0,02 − 0,03) y
+  // la tarjeta KPI no tiene que pintarse de verde por eso.
+  const signoARS = signoDe(rendARS);
+  const signoUSD = signoDe(rendUSD);
+  const clsARS = signoARS > 0 ? "g" : signoARS < 0 ? "r" : "y";
+  const clsUSD = signoUSD > 0 ? "g" : signoUSD < 0 ? "r" : "y";
   return { totalARS, totalUSD, vARS, vUSD, rendARS, rendUSD, rendARSpct, rendUSDpct, clsARS, clsUSD };
 }
