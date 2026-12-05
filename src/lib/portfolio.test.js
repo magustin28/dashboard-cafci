@@ -2,7 +2,7 @@
 // Correr:  npm test        (runner de Node, sin dependencias nuevas)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filtrarCartera, agruparCartera, enriquecerCartera, dividirTenencias, resumenCartera, fechaUltimaSuscripcion } from "./portfolio.js";
+import { filtrarCartera, agruparCartera, enriquecerCartera, dividirTenencias, resumenCartera } from "./portfolio.js";
 
 // Dos suscripciones del mismo fondo (se agrupan) y una rescatada por completo.
 const cartera = [
@@ -108,9 +108,9 @@ test("enriquecerCartera: sin valor anterior no hay variación del día en import
   assert.equal(a.varDiariaImporte, null);
 });
 
-test("enriquecerCartera: sin variación del día si la última suscripción es del día de la planilla", () => {
-  // La suscripción se hizo el mismo día de la planilla: las cuotapartes entraron al valor de hoy,
-  // así que el cambio de ayer a hoy no les corresponde y la nota ~ +$ xx ~ no se muestra.
+test("enriquecerCartera: sin variación del día si toda la tenencia es del día de la planilla", () => {
+  // La única suscripción se hizo el mismo día de la planilla: sus cuotapartes entraron al valor de
+  // hoy, así que no hay base para la variación del día y la nota ~ +$ xx ~ no se muestra.
   const compradaHoy = [
     {
       id: "c1",
@@ -129,19 +129,92 @@ test("enriquecerCartera: sin variación del día si la última suscripción es d
   assert.equal(a.varDiariaPct, 2.5641); // el % del fondo sigue viniendo de la planilla
 });
 
-test("enriquecerCartera: la variación del día se omite sólo si la ÚLTIMA suscripción es del día de la planilla", () => {
-  // La cartera de prueba tiene suscripciones del 01/01 y del 11/01.
+test("enriquecerCartera: la variación del día usa sólo las cuotapartes que ya existían ayer", () => {
+  // La cartera de prueba tiene suscripciones del 01/01 y del 11/01, de 100 cuotapartes cada una.
   const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
-  assert.equal(enriquecerCartera(cartera, conAnterior, "2026-01-11")[0].varDiariaImporte, null); // la última es hoy
-  assert.equal(enriquecerCartera(cartera, conAnterior, "2026-01-12")[0].varDiariaImporte, 100); // la última es de ayer
+  // Planilla del 11/01: la suscripción de ese día no entra, así que la base son las 100 del 01/01.
+  assert.equal(enriquecerCartera(cartera, conAnterior, "2026-01-11")[0].varDiariaImporte, 50);
+  // Planilla del 12/01: las dos suscripciones son anteriores y la base son las 200.
+  assert.equal(enriquecerCartera(cartera, conAnterior, "2026-01-12")[0].varDiariaImporte, 100);
 });
 
-test("fechaUltimaSuscripcion: la más reciente del detalle, o null", () => {
-  const grupoA = agruparCartera(cartera).find((g) => g.fondo_nombre === "Fondo A");
-  assert.equal(fechaUltimaSuscripcion(grupoA), "2026-01-11");
-  assert.equal(fechaUltimaSuscripcion({ fecha_compra: "2026-03-05" }), "2026-03-05"); // fallback sin detalle
-  assert.equal(fechaUltimaSuscripcion({ _suscripciones: [] }), null);
-  assert.equal(fechaUltimaSuscripcion({}), null);
+test("enriquecerCartera: las cuotapartes rescatadas hoy no entran en la variación del día", () => {
+  // Suscripción vieja con un rescate encima (quedan 300 de las 500 compradas) y una de hoy: la base
+  // son las 300 que siguen en cartera, no las 500 originales ni las 300 + 100 de hoy.
+  const conRescate = [
+    {
+      id: "r1",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "300",
+      precio_compra: "10",
+      cantidad: "500",
+      fecha_compra: "2026-01-01",
+    },
+    {
+      id: "r2",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "100",
+      precio_compra: "20",
+      cantidad: "100",
+      fecha_compra: "2026-01-11",
+    },
+  ];
+  const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
+  assert.equal(enriquecerCartera(conRescate, conAnterior, "2026-01-11")[0].varDiariaImporte, 150); // 300 × 0,5
+});
+
+test("enriquecerCartera: si la tenencia vieja quedó en cero, no hay variación del día", () => {
+  // La suscripción vieja se rescató por completo hoy y lo único que queda es la de hoy: base 0.
+  const soloNueva = [
+    {
+      id: "n1",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "0",
+      precio_compra: "10",
+      cantidad: "500",
+      fecha_compra: "2026-01-01",
+    },
+    {
+      id: "n2",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "100",
+      precio_compra: "20",
+      cantidad: "100",
+      fecha_compra: "2026-01-11",
+    },
+  ];
+  const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
+  assert.equal(enriquecerCartera(soloNueva, conAnterior, "2026-01-11")[0].varDiariaImporte, null);
+});
+
+test("enriquecerCartera: la fecha de la suscripción se compara por día, en cualquier formato", () => {
+  // DD/MM/AAAA en la suscripción contra ISO en la planilla: es el mismo día igual.
+  const enDdmmaaaa = [
+    {
+      id: "f1",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "100",
+      precio_compra: "10",
+      cantidad: "100",
+      fecha_compra: "01/01/2026",
+    },
+    {
+      id: "f2",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "100",
+      precio_compra: "20",
+      cantidad: "100",
+      fecha_compra: "11/01/2026",
+    },
+  ];
+  const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
+  assert.equal(enriquecerCartera(enDdmmaaaa, conAnterior, "2026-01-11")[0].varDiariaImporte, 50);
 });
 
 test("resumenCartera: totales, porcentaje y clase de color", () => {

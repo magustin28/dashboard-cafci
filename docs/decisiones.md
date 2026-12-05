@@ -130,23 +130,30 @@ porciones (sin agrupar) y los activos van en dos columnas para que la lista no o
 como la paleta tiene 12 colores y una cartera puede traer ~25 activos, cada vuelta a la paleta aclara
 el tono en vez de repetirlo.
 
-## 10. La variación del día no se muestra si la posición nació el mismo día de la planilla
+## 10. La variación del día se calcula sólo con las cuotapartes que ya existían ayer
 
 **Decisión:** en "Mi Portfolio", la nota `~ +$ xx ~` de la columna "Valor Actual" (la variación del
-día en importe) se omite cuando la **última** suscripción de la posición es de la misma fecha que la
-planilla que se está viendo: el cálculo devuelve `null` y la celda queda sólo con el importe. El
-encabezado de la columna aclara que la nota es la variación diaria.
+día en importe) se calcula sobre las cuotapartes que **ya existían al cierre de ayer y siguen en
+cartera hoy**. Quedan afuera, cada una por su motivo:
 
-**Por qué:** el importe se calcula como `cuotapartes × (valor de hoy − valor de ayer)`. Si las
-cuotapartes se suscribieron **hoy**, entraron al valor de hoy: el cambio de ayer a hoy no les
-corresponde, y el número mostraría un rendimiento que la posición nunca tuvo. Se mira la última
-suscripción y no cualquiera porque es la que marca si la posición se amplió ese mismo día. La
-columna "Var. Diaria %" **sí** se sigue mostrando: es la variación del **fondo** (un dato de la
-planilla), no de la posición.
+- las suscripciones del **mismo día** de la planilla: sus cuotapartes entraron al valor de hoy, así
+  que de ayer a hoy no ganaron ni perdieron;
+- las cuotapartes **rescatadas hoy**: `cuotapartes_disponibles` ya viene neta de los rescates (FIFO),
+  así que una suscripción vieja tocada por un rescate de hoy aporta sólo lo que le queda.
 
-**Consecuencia:** una posición cargada el mismo día de la planilla no muestra la nota. La comparación
-es por día (`parseFechaAPI`, el mismo criterio que los días de la TNA) y no por texto de fecha, así
-que no depende del formato en que venga `apiFecha`.
+Si la base queda en cero (toda la tenencia nació hoy), el cálculo devuelve `null` y la nota no se
+dibuja. El encabezado de la columna aclara que la nota es la variación diaria.
+
+**Por qué:** el importe se calcula como `cuotapartes × (valor de hoy − valor de ayer)`. Atribuirle ese
+cambio a cuotapartes que no existían ayer —o que ya no están— da un número que la posición nunca
+tuvo. El criterio anterior miraba sólo la **última** suscripción y anulaba la nota entera: con una
+suscripción nueva, la posición se quedaba sin nota aunque el resto de la tenencia sí hubiera variado.
+La columna "Var. Diaria %" **sí** se sigue mostrando siempre: es la variación del **fondo** (un dato
+de la planilla), no de la posición.
+
+**Consecuencia:** una posición ampliada el día de la planilla muestra la variación de lo que ya tenía,
+y una cargada entera ese día no muestra la nota. La comparación es por día (`parseFechaAPI`, el mismo
+criterio que los días de la TNA) y no por texto de fecha, así que acepta ISO y DD/MM/AAAA.
 
 ## 11. La columna acumulada de "Mi Portfolio" se llama "Rendimiento Total"
 

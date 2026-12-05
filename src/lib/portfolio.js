@@ -62,20 +62,28 @@ export function agruparCartera(portfolio) {
 }
 
 /**
- * Fecha ISO ("YYYY-MM-DD") de la suscripción MÁS RECIENTE de una posición, o null si ninguna la
- * trae. Sale del detalle de suscripciones porque `agruparCartera` deja el `fecha_compra` del grupo
- * en null; el fallback `[item]` cubre el caso de una suscripción suelta (sin agrupar).
+ * true si la fecha de una suscripción cae el mismo día que el Date `fecha` (los dos a medianoche
+ * local). La fecha pasa por `parseFechaAPI` para aceptar ISO y DD/MM/AAAA: armando el Date a mano
+ * (`new Date(`${iso}T00:00:00`)`) un formato distinto daría Invalid Date y la comparación fallaría
+ * en silencio.
  */
-export function fechaUltimaSuscripcion(item) {
-  const lista = item._suscripciones?.length ? item._suscripciones : [item];
-  const fechas = lista.map((s) => (s.fecha_compra ? String(s.fecha_compra).slice(0, 10) : null)).filter(Boolean);
-  return fechas.length ? fechas.reduce((max, f) => (f > max ? f : max)) : null;
+function mismoDia(fechaCompra, fecha) {
+  const d = parseFechaAPI(fechaCompra ? String(fechaCompra) : "");
+  return !!d && !!fecha && d.getTime() === fecha.getTime();
 }
 
-/** true si la fecha ISO `iso` cae el mismo día que el Date `fecha` (los dos a medianoche local). */
-function mismoDia(iso, fecha) {
-  if (!iso || !fecha) return false;
-  return new Date(`${iso}T00:00:00`).getTime() === fecha.getTime();
+/**
+ * Cuotapartes con las que se calcula la variación del día: las que YA existían al cierre de ayer y
+ * siguen en cartera hoy. Dos filtros, cada uno por su motivo:
+ *  - Las suscripciones del MISMO día de la planilla quedan afuera: sus cuotapartes entraron al valor
+ *    de hoy, así que de ayer a hoy no ganaron ni perdieron nada.
+ *  - Las RESCATADAS hoy quedan afuera solas: `cuotapartes_disponibles` ya viene neta de los rescates
+ *    (FIFO), así que una suscripción vieja tocada por un rescate de hoy aporta sólo lo que le queda.
+ * El fallback `[item]` cubre una suscripción suelta (sin agrupar), donde no hay `_suscripciones`.
+ */
+function cuotapartesDeAyer(item, fechaAPI) {
+  const lista = item._suscripciones?.length ? item._suscripciones : [item];
+  return lista.filter((s) => !mismoDia(s.fecha_compra, fechaAPI)).reduce((sum, s) => sum + (parseFloat(s.cuotapartes_disponibles) || 0), 0);
 }
 
 /**
@@ -102,14 +110,14 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
       // con el valor anterior de la planilla y NO derivado del %, para no arrastrar su redondeo.
       // null si la planilla no trae el valor anterior o la posición no tiene tenencia.
       const valorAntMil = match ? parseFloat(match.valorAnt) : null;
-      // Si la ÚLTIMA suscripción es del mismo día que la planilla, esas cuotapartes entraron al valor
-      // de hoy: el cambio de ayer a hoy no les corresponde, así que la posición no tuvo variación del
-      // día y la nota ~ +$ xx ~ de la celda se omite. Sólo aplica a esa nota: la columna
-      // "Var. Diaria %" sigue mostrando la variación del FONDO (es un dato de la planilla).
-      const compradaHoy = mismoDia(fechaUltimaSuscripcion(item), fechaAPI);
+      // La base son las cuotapartes que ya existían al cierre de ayer (ver cuotapartesDeAyer): deja
+      // afuera las compradas hoy —no ganaron de ayer a hoy— y las rescatadas hoy. Sin base no hay
+      // variación que mostrar y la nota ~ +$ xx ~ de la celda se omite. Sólo aplica a esa nota: la
+      // columna "Var. Diaria %" sigue mostrando la variación del FONDO (es un dato de la planilla).
+      const cpAyer = cuotapartesDeAyer(item, fechaAPI);
       const varDiariaImporte =
-        !compradaHoy && cpDisponibles > 0 && vActual !== null && valorAntMil !== null && !isNaN(valorAntMil)
-          ? Math.round(((cpDisponibles * (valorMilCp - valorAntMil)) / 1000) * 100) / 100
+        cpAyer > 0.000001 && vActual !== null && valorAntMil !== null && !isNaN(valorAntMil)
+          ? Math.round(((cpAyer * (valorMilCp - valorAntMil)) / 1000) * 100) / 100
           : null;
       const rendImporte = vActual !== null ? Math.round((vActual - costoTotal) * 100) / 100 : null;
       // TNA/TEM/TEA ponderadas por cuotapartes de cada suscripción individual
