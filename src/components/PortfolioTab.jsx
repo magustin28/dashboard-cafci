@@ -172,7 +172,7 @@ export default function PortfolioTab({
                   {apiFecha && <div className="th-date">{fechaCorta(apiFecha)}</div>}
                   {/* La nota chica que aparece en la celda (~ +$ xx ~) es la variación del DÍA en
                       importe, no el acumulado: se aclara acá para que no se confunda con el
-                      "Rendimiento Importe" de más a la derecha. */}
+                      "Rendimiento Total" de más a la derecha. */}
                   <div className="th-nota">~ var. diaria ~</div>
                 </th>
                 <th className="col-rend">
@@ -182,7 +182,7 @@ export default function PortfolioTab({
                 <th className="col-rendimp td-imp">
                   Rendimiento
                   <br />
-                  Importe
+                  Total
                 </th>
                 <th className="col-vardia">Var. Diaria %{refs?.fechaAnterior && <div className="th-date">{refs.fechaAnterior}</div>}</th>
                 <th className="col-tna">TNA</th>
@@ -314,7 +314,7 @@ export default function PortfolioTab({
                         {/* Variación del DÍA en importe. La clase .nota-celda comparte el estilo con
                             el "~ TNA ~" de la tabla de fondos (.tna-note), pero con nombre propio:
                             esto no es una TNA. Es el importe del % de la columna "Var. Diaria %";
-                            el acumulado contra el costo es el "Rendimiento Importe". */}
+                            el acumulado contra el costo es el "Rendimiento Total". */}
                         {item.varDiariaImporte !== null && (
                           <div className={`nota-celda ${claseSigno(item.varDiariaImporte)}`}>
                             ~ {moneda(item.varDiariaImporte, item.moneda, { signo: true })} ~

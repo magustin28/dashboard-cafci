@@ -225,7 +225,7 @@ thead th.col-rank {
 }
 
 /* ── Importes del portfolio: las celdas numéricas anchas ──────────────────────────────────────
-   "Cuotapartes", "P. Suscrip. Pond.", "Importe Suscrip.", "Valor Actual" y "Rendimiento Importe"
+   "Cuotapartes", "P. Suscrip. Pond.", "Importe Suscrip.", "Valor Actual" y "Rendimiento Total"
    son las columnas que más ancho piden: "+$ 150.000.000,00" en JetBrains Mono 12px son ~122px, más
    el padding lateral de la celda. Con tres importes de 9 dígitos la tabla se pasaba del ancho útil
    del .wrap (tope 1440px) y aparecía scroll horizontal incluso en un monitor grande, porque ahí no

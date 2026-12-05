@@ -147,3 +147,16 @@ planilla), no de la posición.
 **Consecuencia:** una posición cargada el mismo día de la planilla no muestra la nota. La comparación
 es por día (`parseFechaAPI`, el mismo criterio que los días de la TNA) y no por texto de fecha, así
 que no depende del formato en que venga `apiFecha`.
+
+## 11. La columna acumulada de "Mi Portfolio" se llama "Rendimiento Total"
+
+**Decisión:** la columna del importe acumulado contra el costo pasa de "Rendimiento Importe" a
+"Rendimiento Total".
+
+**Por qué:** "Rendimiento Importe" se leía como "el importe del rendimiento" y se confundía con la
+nota `~ +$ xx ~` de "Valor Actual", que es la variación del **día** en importe (ver la decisión 10).
+"Total" nombra lo que la columna realmente muestra: el rendimiento acumulado de la posición desde la
+suscripción, no la variación de una jornada.
+
+**Consecuencia:** la distinción queda explícita en los dos encabezados — "Valor Actual ~ var. diaria ~"
+(día) contra "Rendimiento Total" (acumulado). Es un cambio de etiqueta: el cálculo no se toca.
