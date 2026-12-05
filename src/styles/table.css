@@ -75,7 +75,12 @@ thead th:hover .sort-arrow {
 .th-var-title {
   white-space: nowrap;
 }
-.th-date {
+/* Sub-texto del encabezado: la fecha del dato (.th-date) y la aclaración de una nota de celda
+   (.th-nota, el "~ var. diaria ~" debajo de "Valor Actual"). Es el mismo estilo, así que se escribe
+   UNA sola vez con los dos selectores agrupados. La familia mono es la misma de la nota de la celda
+   (.nota-celda): las dos se leen como parte del mismo dato. */
+.th-date,
+.th-nota {
   display: block;
   font-size: 9px;
   font-weight: 400;

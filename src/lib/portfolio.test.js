@@ -2,7 +2,7 @@
 // Correr:  npm test        (runner de Node, sin dependencias nuevas)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filtrarCartera, agruparCartera, enriquecerCartera, dividirTenencias, resumenCartera } from "./portfolio.js";
+import { filtrarCartera, agruparCartera, enriquecerCartera, dividirTenencias, resumenCartera, fechaUltimaSuscripcion } from "./portfolio.js";
 
 // Dos suscripciones del mismo fondo (se agrupan) y una rescatada por completo.
 const cartera = [
@@ -106,6 +106,42 @@ test("enriquecerCartera: sin valor anterior no hay variación del día en import
   // planilla no trae `valorAnt` (es lo que pasa si CAFCI no publica el día anterior).
   const [a] = enriquecerCartera(cartera, planilla, "2026-02-01");
   assert.equal(a.varDiariaImporte, null);
+});
+
+test("enriquecerCartera: sin variación del día si la última suscripción es del día de la planilla", () => {
+  // La suscripción se hizo el mismo día de la planilla: las cuotapartes entraron al valor de hoy,
+  // así que el cambio de ayer a hoy no les corresponde y la nota ~ +$ xx ~ no se muestra.
+  const compradaHoy = [
+    {
+      id: "c1",
+      fondo_nombre: "Fondo A",
+      moneda: "ARS",
+      cuotapartes_disponibles: "100",
+      precio_compra: "20",
+      cantidad: "100",
+      fecha_compra: "2026-02-01",
+    },
+  ];
+  const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
+  const [a] = enriquecerCartera(compradaHoy, conAnterior, "2026-02-01");
+  assert.equal(a.varDiariaImporte, null);
+  assert.equal(a.vActual, 2000); // el resto de los cálculos no cambia
+  assert.equal(a.varDiariaPct, 2.5641); // el % del fondo sigue viniendo de la planilla
+});
+
+test("enriquecerCartera: la variación del día se omite sólo si la ÚLTIMA suscripción es del día de la planilla", () => {
+  // La cartera de prueba tiene suscripciones del 01/01 y del 11/01.
+  const conAnterior = [{ fondo: "Fondo A", valor: "20000", valorAnt: "19500", valorVarPct: "2.5641" }];
+  assert.equal(enriquecerCartera(cartera, conAnterior, "2026-01-11")[0].varDiariaImporte, null); // la última es hoy
+  assert.equal(enriquecerCartera(cartera, conAnterior, "2026-01-12")[0].varDiariaImporte, 100); // la última es de ayer
+});
+
+test("fechaUltimaSuscripcion: la más reciente del detalle, o null", () => {
+  const grupoA = agruparCartera(cartera).find((g) => g.fondo_nombre === "Fondo A");
+  assert.equal(fechaUltimaSuscripcion(grupoA), "2026-01-11");
+  assert.equal(fechaUltimaSuscripcion({ fecha_compra: "2026-03-05" }), "2026-03-05"); // fallback sin detalle
+  assert.equal(fechaUltimaSuscripcion({ _suscripciones: [] }), null);
+  assert.equal(fechaUltimaSuscripcion({}), null);
 });
 
 test("resumenCartera: totales, porcentaje y clase de color", () => {

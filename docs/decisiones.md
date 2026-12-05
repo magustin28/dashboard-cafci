@@ -129,3 +129,21 @@ el HTML real están en `cafci-api/test/cartera.test.js`). En el modal la torta m
 porciones (sin agrupar) y los activos van en dos columnas para que la lista no obligue a scrollear;
 como la paleta tiene 12 colores y una cartera puede traer ~25 activos, cada vuelta a la paleta aclara
 el tono en vez de repetirlo.
+
+## 10. La variación del día no se muestra si la posición nació el mismo día de la planilla
+
+**Decisión:** en "Mi Portfolio", la nota `~ +$ xx ~` de la columna "Valor Actual" (la variación del
+día en importe) se omite cuando la **última** suscripción de la posición es de la misma fecha que la
+planilla que se está viendo: el cálculo devuelve `null` y la celda queda sólo con el importe. El
+encabezado de la columna aclara que la nota es la variación diaria.
+
+**Por qué:** el importe se calcula como `cuotapartes × (valor de hoy − valor de ayer)`. Si las
+cuotapartes se suscribieron **hoy**, entraron al valor de hoy: el cambio de ayer a hoy no les
+corresponde, y el número mostraría un rendimiento que la posición nunca tuvo. Se mira la última
+suscripción y no cualquiera porque es la que marca si la posición se amplió ese mismo día. La
+columna "Var. Diaria %" **sí** se sigue mostrando: es la variación del **fondo** (un dato de la
+planilla), no de la posición.
+
+**Consecuencia:** una posición cargada el mismo día de la planilla no muestra la nota. La comparación
+es por día (`parseFechaAPI`, el mismo criterio que los días de la TNA) y no por texto de fecha, así
+que no depende del formato en que venga `apiFecha`.

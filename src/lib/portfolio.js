@@ -62,6 +62,23 @@ export function agruparCartera(portfolio) {
 }
 
 /**
+ * Fecha ISO ("YYYY-MM-DD") de la suscripción MÁS RECIENTE de una posición, o null si ninguna la
+ * trae. Sale del detalle de suscripciones porque `agruparCartera` deja el `fecha_compra` del grupo
+ * en null; el fallback `[item]` cubre el caso de una suscripción suelta (sin agrupar).
+ */
+export function fechaUltimaSuscripcion(item) {
+  const lista = item._suscripciones?.length ? item._suscripciones : [item];
+  const fechas = lista.map((s) => (s.fecha_compra ? String(s.fecha_compra).slice(0, 10) : null)).filter(Boolean);
+  return fechas.length ? fechas.reduce((max, f) => (f > max ? f : max)) : null;
+}
+
+/** true si la fecha ISO `iso` cae el mismo día que el Date `fecha` (los dos a medianoche local). */
+function mismoDia(iso, fecha) {
+  if (!iso || !fecha) return false;
+  return new Date(`${iso}T00:00:00`).getTime() === fecha.getTime();
+}
+
+/**
  * Enriquece cada posición con su fila de la planilla (match por nombre) y los cálculos de
  * rendimiento. TNA/TEM/TEA se ponderan por cuotapartes de cada suscripción individual; si la
  * posición no trae el detalle de suscripciones se usa el fallback con fecha_compra.
@@ -85,8 +102,13 @@ export function enriquecerCartera(portfolio, raw, apiFecha) {
       // con el valor anterior de la planilla y NO derivado del %, para no arrastrar su redondeo.
       // null si la planilla no trae el valor anterior o la posición no tiene tenencia.
       const valorAntMil = match ? parseFloat(match.valorAnt) : null;
+      // Si la ÚLTIMA suscripción es del mismo día que la planilla, esas cuotapartes entraron al valor
+      // de hoy: el cambio de ayer a hoy no les corresponde, así que la posición no tuvo variación del
+      // día y la nota ~ +$ xx ~ de la celda se omite. Sólo aplica a esa nota: la columna
+      // "Var. Diaria %" sigue mostrando la variación del FONDO (es un dato de la planilla).
+      const compradaHoy = mismoDia(fechaUltimaSuscripcion(item), fechaAPI);
       const varDiariaImporte =
-        cpDisponibles > 0 && vActual !== null && valorAntMil !== null && !isNaN(valorAntMil)
+        !compradaHoy && cpDisponibles > 0 && vActual !== null && valorAntMil !== null && !isNaN(valorAntMil)
           ? Math.round(((cpDisponibles * (valorMilCp - valorAntMil)) / 1000) * 100) / 100
           : null;
       const rendImporte = vActual !== null ? Math.round((vActual - costoTotal) * 100) / 100 : null;

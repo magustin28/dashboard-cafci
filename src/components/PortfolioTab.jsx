@@ -170,6 +170,10 @@ export default function PortfolioTab({
                 <th className="col-vactual td-imp">
                   Valor Actual
                   {apiFecha && <div className="th-date">{fechaCorta(apiFecha)}</div>}
+                  {/* La nota chica que aparece en la celda (~ +$ xx ~) es la variación del DÍA en
+                      importe, no el acumulado: se aclara acá para que no se confunda con el
+                      "Rendimiento Importe" de más a la derecha. */}
+                  <div className="th-nota">~ var. diaria ~</div>
                 </th>
                 <th className="col-rend">
                   Rend.
